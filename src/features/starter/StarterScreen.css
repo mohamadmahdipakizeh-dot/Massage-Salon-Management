@@ -1,0 +1,58 @@
+.starter {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.starter__card {
+  width: 100%;
+  max-width: 28rem;
+  padding: 2rem 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-accent);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.starter__badge {
+  display: inline-block;
+  margin: 0 0 1rem;
+  padding: 0.15rem 0.85rem;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.starter__title {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: clamp(2.5rem, 12vw, 3.5rem);
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+.starter__subtitle {
+  margin: 0.25rem 0 1.5rem;
+  color: var(--color-text-muted);
+}
+
+.starter__message {
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+}
+
+.starter__note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+@media (min-width: 640px) {
+  .starter__card {
+    padding: 2.5rem 2rem;
+  }
+}

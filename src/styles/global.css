@@ -1,0 +1,33 @@
+:root {
+  --color-bg: #f6f8f5;
+  --color-surface: #ffffff;
+  --color-text: #1d2a22;
+  --color-text-muted: #5b6b61;
+  --color-border: #dbe3dc;
+  --color-accent: #1f6a35;
+  --color-accent-soft: #e6f1e8;
+
+  --radius: 12px;
+  --font-family: Tahoma, 'Segoe UI', 'Noto Sans Arabic', Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
