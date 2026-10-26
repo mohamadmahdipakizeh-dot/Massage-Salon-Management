@@ -1,16 +1,35 @@
 :root {
-  --color-bg: #f6f8f5;
-  --color-surface: #ffffff;
-  --color-text: #1d2a22;
-  --color-text-muted: #5b6b61;
-  --color-border: #dbe3dc;
-  --color-accent: #1f6a35;
-  --color-accent-soft: #e6f1e8;
+  /* Neutrals */
+  --color-bg: #FAF8F3;            /* warm white page background */
+  --color-surface: #FFFFFF;       /* cards and panels */
+  --color-text: #1C2A22;          /* main text */
+  --color-text-muted: #5B6B61;    /* secondary text */
+  --color-border: #DDE3D8;        /* lines and borders */
 
+  /* Forest green (primary brand color) */
+  --color-primary: #1E5B3A;       /* main buttons, headings, emphasis */
+  --color-primary-hover: #164A2E; /* hover / pressed state of primary */
+  --color-primary-soft: #E4EEE6;  /* soft green background (badges) */
+
+  /* Sage green */
+  --color-sage: #8FA98C;          /* decorative only: contrast on bg is ~2.4, never use for text */
+  --color-sage-soft: #E8EEE3;     /* soft sage background */
+  --color-sage-dark: #4F6B52;     /* text/icons on sage-soft (contrast ~5.0) */
+
+  /* Temporary aliases: StarterScreen.css still uses the old names.
+     Remove these two lines when the starter screen is replaced. */
+  --color-accent: var(--color-primary);
+  --color-accent-soft: var(--color-primary-soft);
+
+  /* Shape */
   --radius: 12px;
-  --font-family: Tahoma, 'Segoe UI', 'Noto Sans Arabic', Arial, sans-serif;
+
+  /* Typography: Vazirmatn is bundled locally (see main.tsx).
+     The other fonts are fallbacks used only if Vazirmatn fails to load. */
+  --font-family: 'Vazirmatn', Tahoma, 'Segoe UI', Arial, sans-serif;
 }
 
+/* ===== Base reset ===== */
 *,
 *::before,
 *::after {
