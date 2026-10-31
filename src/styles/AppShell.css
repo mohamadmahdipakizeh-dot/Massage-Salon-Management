@@ -1,0 +1,72 @@
+/* Page frame: a column that is at least as tall as the screen, so the
+   content area can grow and the bottom bar always sits at the bottom.
+   100vh is a fallback for older browsers; 100dvh is the real height of the
+   visible area on phones (it ignores the collapsing browser toolbar). */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Top bar stays visible while the page scrolls.
+   It spans the full width and keeps a fixed 1rem edge on every screen size,
+   so the title and the settings icon always stay at the screen corners
+   (right and left in RTL), even on wide laptops and desktops. */
+.app-shell__header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.5rem;
+  padding-inline: 1rem;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-shell__title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+/* Round icon button, 2.75rem (44px) to be easy to tap. */
+.app-shell__settings-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  color: var(--color-text-muted);
+}
+
+.app-shell__settings-link--active {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.app-shell__settings-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .app-shell__settings-link:hover {
+    background: var(--color-primary-soft);
+  }
+}
+
+/* Content area. flex: 1 makes it fill the free height.
+   padding-inline: max(1rem, (100% - 64rem) / 2) keeps a 1rem edge on phones
+   and, on wide screens, centers the content in a 64rem column.
+   The bottom padding (3.5rem bar height + 1.5rem gap) stops the fixed
+   BottomNav from covering the end of the page. */
+.app-shell__content {
+  flex: 1;
+  padding: 1rem max(1rem, calc((100% - 64rem) / 2)) calc(3.5rem + 1.5rem);
+}

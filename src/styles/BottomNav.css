@@ -1,0 +1,91 @@
+/* Fixed bar at the bottom of the screen.
+   left/right: 0 plus max-width plus margin-inline: auto centers the bar and
+   limits its width on tablets and desktops, while it fills the screen on phones. */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  max-width: 40rem;
+  margin-inline: auto;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Reset the default list styling; tabs share the width equally.
+   In RTL the first item (Dashboard) is placed on the right automatically. */
+.bottom-nav__list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bottom-nav__item {
+  flex: 1;
+}
+
+/* One tab. min-height 3.5rem (56px) keeps the touch target comfortably
+   larger than the common 44px minimum. */
+.bottom-nav__link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: 3.5rem;
+  padding: 0.4rem 0.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.bottom-nav__icon {
+  flex-shrink: 0;
+}
+
+/* Active tab: green text/icon plus a small bar on top of the tab.
+   The font weight is not changed on purpose, because a bolder label would be
+   wider and make the tabs jump. */
+.bottom-nav__link--active {
+  color: var(--color-primary);
+}
+
+.bottom-nav__link--active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2rem;
+  height: 3px;
+  background: var(--color-primary);
+  border-radius: 0 0 3px 3px;
+  transform: translateX(-50%);
+}
+
+/* Visible outline for keyboard users. */
+.bottom-nav__link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -4px;
+  border-radius: var(--radius);
+}
+
+/* Hover color only on devices that really have hover (mouse), so it does not
+   stay "stuck" after a tap on touch screens. */
+@media (hover: hover) {
+  .bottom-nav__link:hover {
+    background: var(--color-primary-soft);
+  }
+}
+
+/* On wider screens the bar is centered, so give it side borders and rounded
+   top corners to look like a floating bar. */
+@media (min-width: 40rem) {
+  .bottom-nav {
+    border-inline: 1px solid var(--color-border);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+}

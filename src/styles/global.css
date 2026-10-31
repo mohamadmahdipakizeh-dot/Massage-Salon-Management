@@ -1,3 +1,6 @@
+/* ===== Design tokens (Phase 8.2) =====
+   All colors, radius and font used across the app are defined here once,
+   so changing the look later means editing only this block. */
 :root {
   /* Neutrals */
   --color-bg: #FAF8F3;            /* warm white page background */
@@ -15,11 +18,6 @@
   --color-sage: #8FA98C;          /* decorative only: contrast on bg is ~2.4, never use for text */
   --color-sage-soft: #E8EEE3;     /* soft sage background */
   --color-sage-dark: #4F6B52;     /* text/icons on sage-soft (contrast ~5.0) */
-
-  /* Temporary aliases: StarterScreen.css still uses the old names.
-     Remove these two lines when the starter screen is replaced. */
-  --color-accent: var(--color-primary);
-  --color-accent-soft: var(--color-primary-soft);
 
   /* Shape */
   --radius: 12px;
