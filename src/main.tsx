@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+import { openDatabase } from './lib/db/database'
 
 // Self-hosted Vazirmatn font (installed via npm, no internet request at runtime).
 // Only weights 400 (regular) and 700 (bold) are loaded to keep the app light.
@@ -20,6 +21,12 @@ const rootElement = document.getElementById('root')
 if (!rootElement) {
   throw new Error('عنصر root در فایل index.html پیدا نشد.')
 }
+
+// Open the local database as the app starts.
+// We do not wait for it: the screen is drawn right away, and the database
+// opens in the background. `void` states that we deliberately ignore the
+// returned promise (openDatabase already catches and logs its own errors).
+void openDatabase()
 
 createRoot(rootElement).render(
   <StrictMode>
