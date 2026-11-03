@@ -24,8 +24,8 @@ export type ReminderMinutes = 15 | 30 | 60
 export interface Customer {
   id: EntityId
   name: string
-  // Stored exactly as typed. Digit normalization (Persian -> English digits)
-  // for searching will be handled in the Customers phase.
+  // An Iranian phone number in the standard form made by normalizePhone:
+  // 11 digits starting with 0, for example 09123456789.
   phone: string
   // Times are milliseconds since 1970 (Date.now()). They are informational
   // only; they must not be trusted to resolve sync conflicts.
