@@ -1,6 +1,6 @@
-/* ===== Design tokens (Phase 8.2) =====
-   All colors, radius and font used across the app are defined here once,
-   so changing the look later means editing only this block. */
+/* ===== Design tokens (Phase 8.2, extended in Phase 8.8) =====
+   All colors, radius, shadows and font used across the app are defined here
+   once, so changing the look later means editing only this block. */
 :root {
   /* Neutrals */
   --color-bg: #FAF8F3;            /* warm white page background */
@@ -19,12 +19,33 @@
   --color-sage-soft: #E8EEE3;     /* soft sage background */
   --color-sage-dark: #4F6B52;     /* text/icons on sage-soft (contrast ~5.0) */
 
+  /* Danger (errors and delete actions). Values come from the approved
+     Customers page design. */
+  --color-danger: #BA1A1A;        /* error text, delete button, error borders */
+  --color-danger-soft: #FFDAD6;   /* soft red background for error panels */
+  --color-danger-text: #93000A;   /* text on danger-soft */
+
   /* Shape */
-  --radius: 12px;
+  --radius: 12px;                 /* cards, inputs, buttons */
+  --radius-lg: 16px;              /* dialogs and large panels */
+
+  /* Elevation (shadows tinted with the main text color) */
+  --shadow-1: 0 2px 8px -2px rgba(28, 42, 34, 0.04),
+    0 1px 3px 0 rgba(28, 42, 34, 0.03);   /* cards */
+  --shadow-2: 0 8px 24px -4px rgba(28, 42, 34, 0.08),
+    0 4px 12px -2px rgba(28, 42, 34, 0.04); /* hovered cards, popovers */
+  --shadow-3: 0 16px 40px -8px rgba(28, 42, 34, 0.12); /* dialogs */
+
+  /* Focus: soft glow used on text inputs together with a primary border */
+  --focus-glow: 0 0 0 3px rgba(30, 91, 58, 0.12);
 
   /* Typography: Vazirmatn is bundled locally (see main.tsx).
      The other fonts are fallbacks used only if Vazirmatn fails to load. */
   --font-family: 'Vazirmatn', Tahoma, 'Segoe UI', Arial, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
 }
 
 /* ===== Base reset ===== */
@@ -47,4 +68,22 @@ body {
   font-family: var(--font-family);
   line-height: 1.8;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Form controls do not inherit the page font by default (browsers give them
+   their own system font). This makes buttons and inputs use Vazirmatn too. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Keyboard focus indicator for every interactive element.
+   It uses the primary green (not sage, whose contrast is too low) and is
+   shown only for keyboard users, not after a mouse click. */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }

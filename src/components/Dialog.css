@@ -1,0 +1,105 @@
+/* Modal dialog built on the browser's native <dialog> element.
+   The browser provides: focus trapping, the Esc key, an inert page behind
+   the dialog, and the dark ::backdrop layer. */
+.dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+}
+
+/* Dark layer behind the dialog (pine charcoal at 45% opacity). */
+.dialog::backdrop {
+  background: rgba(28, 42, 34, 0.45);
+}
+
+.dialog[open] {
+  animation: dialog-in 160ms ease-out;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] {
+    animation: none;
+  }
+}
+
+/* Stop the page behind an open dialog from scrolling. */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* The panel fills the dialog; only the body scrolls when content is tall. */
+.dialog__panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2rem);
+}
+
+.dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem 0;
+}
+
+.dialog__title {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.6;
+}
+
+/* Optional icon placed before the title (passed in as the `icon` prop). */
+.dialog__title-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+/* Close button: 44px square so it is easy to tap. */
+.dialog__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.dialog__close:hover {
+  background: rgba(221, 227, 216, 0.4);
+  color: var(--color-text);
+}
+
+.dialog__body {
+  padding: 0.75rem 1.5rem 1.5rem;
+  overflow-y: auto;
+}

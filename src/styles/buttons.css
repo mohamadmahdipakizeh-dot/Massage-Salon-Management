@@ -1,0 +1,87 @@
+/* Shared button styles (Phase 8.8). Use together:
+   <button class="button button--primary">...</button>
+   An icon (svg) placed inside a button is sized automatically. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem; /* 44px: comfortable touch target */
+  padding: 0 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease,
+    color 120ms ease;
+}
+
+.button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Main action: forest green with white text. */
+.button--primary {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+/* Secondary action: green outline. */
+.button--secondary {
+  border-color: var(--color-primary);
+  background: transparent;
+  color: var(--color-primary);
+}
+
+/* Quiet action inside cards, for example "view details". */
+.button--soft {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* Destructive action (delete). */
+.button--danger {
+  background: var(--color-danger);
+  color: #ffffff;
+}
+
+/* Lowest emphasis, for example "cancel". */
+.button--ghost {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+/* Hover colors only on devices that really have a mouse, so a tap on a
+   phone does not leave a button looking "stuck" in the hover color. */
+@media (hover: hover) {
+  .button--primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+  }
+
+  .button--secondary:hover:not(:disabled) {
+    background: var(--color-primary-soft);
+  }
+
+  .button--soft:hover:not(:disabled) {
+    background: var(--color-sage-soft);
+  }
+
+  .button--danger:hover:not(:disabled) {
+    background: var(--color-danger-text);
+  }
+
+  .button--ghost:hover:not(:disabled) {
+    background: rgba(221, 227, 216, 0.4);
+    color: var(--color-text);
+  }
+}

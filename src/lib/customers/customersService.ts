@@ -6,12 +6,12 @@ import {
   customerMatchesQuery,
   findPossibleDuplicates,
   sortCustomersByName,
-} from '../../features/customers/customersLogic'
+} from '../../lib/customers/customersLogic'
 import type {
   CustomerInput,
   CustomerInputError,
   DuplicateMatch,
-} from '../../features/customers/customersLogic'
+} from '../../lib/customers/customersLogic'
 
 // Database operations for customers. All the rules (cleaning, searching,
 // duplicate detection) live in customerLogic.ts; this file only reads and

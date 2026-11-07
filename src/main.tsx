@@ -4,14 +4,19 @@ import App from './App'
 import { openDatabase } from './lib/db/database'
 
 // Self-hosted Vazirmatn font (installed via npm, no internet request at runtime).
-// Only weights 400 (regular) and 700 (bold) are loaded to keep the app light.
+// Weights: 400 (regular), 500 (medium), 600 (semibold) and 700 (bold).
+// 500 and 600 were added in Phase 8.8 for labels and card titles.
 // Each file declares @font-face rules; the browser downloads only the
 // font subsets (e.g. Arabic/Persian) that the page actually needs.
 import '@fontsource/vazirmatn/400.css'
+import '@fontsource/vazirmatn/500.css'
+import '@fontsource/vazirmatn/600.css'
 import '@fontsource/vazirmatn/700.css'
 
 // Global styles: design tokens (colors, font) and base reset.
 import './styles/global.css'
+// Shared button styles (.button, .button--primary, ...), used by many screens.
+import './styles/buttons.css'
 
 // The <div id="root"> element from index.html, where React draws the app.
 const rootElement = document.getElementById('root')

@@ -1,0 +1,314 @@
+/* Customers page (Phase 8.8). Layout only; colors, radius and shadows come
+   from the tokens in global.css, buttons from styles/buttons.css. */
+.customers-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ===== Header: subtitle and the "add customer" button ===== */
+.customers-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.customers-page__subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+/* Short messages: loading text. */
+.customers-page__message {
+  margin: 0;
+  padding: 2rem 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* ===== Stat cards ===== */
+.customers-page__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+}
+
+.stat-card__label {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.stat-card__value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  margin: 0.25rem 0 0;
+}
+
+.stat-card__number {
+  font-size: 1.5rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+}
+
+.stat-card__unit {
+  color: var(--color-sage-dark);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.stat-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius);
+  background: var(--color-sage-soft);
+  color: var(--color-primary);
+}
+
+.stat-card__icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* ===== Search field ===== */
+.customers-search {
+  position: relative;
+}
+
+/* The icon sits at the start edge of the field (the right side in RTL). */
+.customers-search__icon {
+  position: absolute;
+  inset-inline-start: 0.875rem;
+  top: 50%;
+  width: 1.25rem;
+  height: 1.25rem;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.customers-search__input {
+  width: 100%;
+  height: 2.75rem;
+  padding-inline: 2.75rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  appearance: none;
+}
+
+.customers-search__input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Focus: green border plus a soft glow (instead of the default outline). */
+.customers-search__input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-glow);
+}
+
+/* "3 results of 24 customers" line under the search field. */
+.customers-page__count {
+  margin: -0.5rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+/* ===== Customer list ===== */
+.customers-page__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ===== Customer card: stacked on phones, one row on wider screens ===== */
+.customer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 120ms ease;
+}
+
+@media (hover: hover) {
+  .customer-card:hover {
+    box-shadow: var(--shadow-2);
+  }
+}
+
+.customer-card__identity {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Thin green bar before the name (a quiet accent, not a photo or avatar). */
+.customer-card__stripe {
+  flex-shrink: 0;
+  width: 0.375rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  background: var(--color-primary);
+}
+
+.customer-card__name {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.5;
+}
+
+/* inline-block keeps the left-to-right phone number aligned with the
+   right-to-left text around it. */
+.customer-card__phone {
+  display: inline-block;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.customer-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.customer-card__badge {
+  padding: 0.125rem 0.75rem;
+  border-radius: 9999px;
+  background: var(--color-sage-soft);
+  color: var(--color-sage-dark);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.customer-card__last {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.customer-card__last strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
+@media (min-width: 48rem) {
+  .customer-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1rem 1.25rem;
+  }
+
+  .customer-card__identity {
+    flex: 0 0 15rem;
+  }
+
+  .customer-card__meta {
+    flex: 1;
+  }
+}
+
+/* ===== Empty, no-result and error states ===== */
+.customers-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2.5rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+  text-align: center;
+}
+
+.customers-empty--compact {
+  padding: 1.5rem;
+}
+
+.customers-empty__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 9999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.customers-empty__icon svg {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.customers-empty__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.customers-empty__text {
+  max-width: 28rem;
+  margin: 0 0 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+.customers-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
+}
+
+.customers-error svg {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-danger);
+}
+
+.customers-error__text {
+  flex: 1 1 12rem;
+  margin: 0;
+}
