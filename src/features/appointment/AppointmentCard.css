@@ -1,0 +1,147 @@
+/* One appointment of the day list (Phase 8.9). The status colors
+   (--status-*) are defined on .appointments-page. */
+.appointment-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  padding: 0.875rem 1rem;
+  /* The stripe on the start edge (the right side) shows the status. */
+  border: 1px solid var(--color-border);
+  border-inline-start: 5px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.appointment-card--reserved {
+  border-inline-start-color: var(--status-reserved-text);
+}
+.appointment-card--completed {
+  border-inline-start-color: var(--status-completed-text);
+}
+.appointment-card--cancelled {
+  border-inline-start-color: var(--status-cancelled-text);
+  background: var(--color-bg);
+}
+.appointment-card--no_show {
+  border-inline-start-color: var(--status-no-show-text);
+  background: var(--color-bg);
+}
+
+/* Cancelled and no-show appointments are shown calmer: the name is muted
+   (the badge still says what happened). */
+.appointment-card--cancelled .appointment-card__name,
+.appointment-card--no_show .appointment-card__name {
+  color: var(--color-text-muted);
+}
+
+/* ===== Time block ===== */
+.appointment-card__time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.appointment-card__range {
+  font-size: 1.0625rem;
+  font-weight: var(--font-weight-bold);
+}
+
+.appointment-card__duration,
+.appointment-card__next-day {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+/* ===== Body: customer, massage type, notes ===== */
+.appointment-card__body {
+  min-width: 0;
+}
+
+.appointment-card__name {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.appointment-card__massage {
+  margin: 0.125rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+/* Notes can be long: show at most 2 lines on the card. */
+.appointment-card__notes {
+  display: -webkit-box;
+  margin: 0.25rem 0 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* ===== Badges: appointment status and payment status ===== */
+.appointment-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.appointment-badge {
+  padding: 0.125rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.7;
+}
+
+.appointment-badge--reserved {
+  background: var(--status-reserved-bg);
+  color: var(--status-reserved-text);
+}
+.appointment-badge--completed {
+  background: var(--status-completed-bg);
+  color: var(--status-completed-text);
+}
+.appointment-badge--cancelled {
+  background: var(--status-cancelled-bg);
+  color: var(--status-cancelled-text);
+}
+.appointment-badge--no_show {
+  background: var(--status-no-show-bg);
+  color: var(--status-no-show-text);
+}
+.appointment-badge--paid {
+  background: var(--status-completed-bg);
+  color: var(--status-completed-text);
+}
+.appointment-badge--unpaid {
+  background: var(--payment-unpaid-bg);
+  color: var(--payment-unpaid-text);
+}
+
+/* Wider screens: time on the start side, details in the middle, badges on
+   the end side. */
+@media (min-width: 40rem) {
+  .appointment-card {
+    grid-template-columns: 11rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .appointment-card__time {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.125rem;
+  }
+
+  .appointment-card__badges {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}

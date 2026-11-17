@@ -1,8 +1,8 @@
 import type { AppointmentStatus, ReminderMinutes } from '../db/types'
 import { occupiesTime } from './rules'
 
-// Pure rules for the non-time fields of an appointment (massage type, amount,
-// reminder) and for status changes. It does not touch the database and does
+// Pure rules for the non-time fields of an appointment (massage type, notes,
+// amount, reminder) and for status changes. It does not touch the database and does
 // not check the time rules (limit, conflicts): those live in rules.ts and are
 // applied by the appointment service.
 
@@ -15,6 +15,9 @@ export const DEFAULT_REMINDER_MINUTES: ReminderMinutes = 30
 // protects the screens and the database from absurdly long text.
 export const MAX_MASSAGE_TYPE_LENGTH = 100
 
+// Upper limit for the free-text notes ("توضیحات"), counted in characters.
+export const MAX_NOTES_LENGTH = 500
+
 // ===== Types =====
 
 // Raw values from a form. `reminderMinutes` is typed as a plain number so that
@@ -22,6 +25,8 @@ export const MAX_MASSAGE_TYPE_LENGTH = 100
 export interface AppointmentDetailsInput {
   // Optional free text, for example "Swedish massage". Empty means "not set".
   massageType?: string
+  // Optional free text with line breaks allowed. Empty means "not set".
+  notes?: string
   // Price in Toman.
   amountToman: number
   // undefined = use the default (30); null = reminder off; otherwise 15/30/60.
@@ -31,6 +36,7 @@ export interface AppointmentDetailsInput {
 // Why the details were rejected.
 export type AppointmentDetailsError =
   | 'massage_type_too_long'
+  | 'notes_too_long'
   | 'amount_invalid'
   | 'reminder_invalid'
 
@@ -38,6 +44,8 @@ export type AppointmentDetailsError =
 export interface CleanAppointmentDetails {
   // null means "no massage type" (the field is left out when saving).
   massageType: string | null
+  // null means "no notes" (the field is left out when saving).
+  notes: string | null
   amountToman: number
   reminderMinutes: ReminderMinutes | null
 }
@@ -52,7 +60,7 @@ export type AppointmentDetailsResult =
 // messengers or mixed Persian/English text. They are removed. Zero-width
 // non-joiner (U+200C) is NOT in this list because it is a real part of
 // Persian words.
-const INVISIBLE_MARKS = /[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g
+const INVISIBLE_MARKS = /[‎‏‪-‮⁦-⁩]/g
 
 // Narrows a number to a valid reminder option (15, 30 or 60 minutes).
 function isReminderMinutes(value: number): value is ReminderMinutes {
@@ -70,10 +78,30 @@ function cleanMassageType(input: string | undefined): string | null {
   return cleaned === '' ? null : cleaned
 }
 
+// Cleans the free-text notes. Unlike the massage type, line breaks are kept
+// (the notes field is a multi-line box): invisible marks are removed, every
+// line is trimmed and its inner spaces collapsed, and more than one blank
+// line in a row is shortened to one. Returns null when nothing is left.
+function cleanNotes(input: string | undefined): string | null {
+  if (input === undefined) {
+    return null
+  }
+  const cleaned = input
+    .replace(INVISIBLE_MARKS, '')
+    // Different systems write line breaks differently (\r\n, \r): unify them.
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+  return cleaned === '' ? null : cleaned
+}
+
 // ===== Main functions =====
 
 // Checks and cleans the non-time fields of an appointment.
-// Errors are reported in form order: massage type, amount, reminder.
+// Errors are reported in form order: massage type, notes, amount, reminder.
 export function cleanAppointmentDetails(
   input: AppointmentDetailsInput,
 ): AppointmentDetailsResult {
@@ -82,6 +110,11 @@ export function cleanAppointmentDetails(
   // emoji) count as one character each.
   if (massageType !== null && [...massageType].length > MAX_MASSAGE_TYPE_LENGTH) {
     return { ok: false, error: 'massage_type_too_long' }
+  }
+
+  const notes = cleanNotes(input.notes)
+  if (notes !== null && [...notes].length > MAX_NOTES_LENGTH) {
+    return { ok: false, error: 'notes_too_long' }
   }
 
   // The amount is whole Toman: no decimals, no negatives, no NaN/Infinity,
@@ -103,7 +136,7 @@ export function cleanAppointmentDetails(
     return { ok: false, error: 'reminder_invalid' }
   }
 
-  return { ok: true, value: { massageType, amountToman, reminderMinutes } }
+  return { ok: true, value: { massageType, notes, amountToman, reminderMinutes } }
 }
 
 // Tells whether changing an appointment from one status to another must

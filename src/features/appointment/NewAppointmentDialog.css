@@ -1,0 +1,299 @@
+/* New Appointment dialog (Phase 8.9): form groups, fields and buttons. The
+   dialog frame itself (.dialog) comes from components/Dialog. The field
+   classes start with "appt-" so they do not clash with the Customers form. */
+.new-appointment {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* A group of related fields, with a title (role="group" + aria-labelledby
+   tells screen readers which title belongs to the group). */
+.new-appointment__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.new-appointment__legend {
+  margin: 0;
+  padding: 0;
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ===== Tabs: existing customer / new customer ===== */
+.new-appointment__tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius);
+  background: var(--color-sage-soft);
+}
+
+.new-appointment__tab {
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: calc(var(--radius) - 4px);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+/* The chosen tab is a white pill (and its text is not only color-coded: it
+   is also bolder). */
+.new-appointment__tab[aria-pressed='true'] {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-1);
+}
+
+/* Start time and duration side by side on wider screens. */
+.new-appointment__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+@media (min-width: 30rem) {
+  .new-appointment__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ===== Field: label + input + hint/error ===== */
+.appt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.appt-field__label {
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
+}
+
+.appt-field__input {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9375rem;
+}
+
+.appt-field__input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Times and numbers are typed left to right but sit at the right edge. */
+.appt-field__input--ltr {
+  text-align: right;
+}
+
+.appt-field__textarea {
+  height: auto;
+  padding-block: 0.625rem;
+  line-height: 1.8;
+  resize: vertical;
+}
+
+.appt-field__input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-glow);
+}
+
+.appt-field__input[aria-invalid='true'],
+.appt-field__input[aria-invalid='true']:focus {
+  border-color: var(--color-danger);
+}
+
+.appt-field__input[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px rgba(186, 26, 26, 0.12);
+}
+
+.appt-field__input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.appt-field__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.appt-field__error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+/* The calculated end time: looks like a field, but it is plain text. */
+.appt-readonly {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 0.875rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-medium);
+}
+
+.appt-readonly__note {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-regular);
+}
+
+.appt-readonly__empty {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-regular);
+}
+
+/* An error about the whole form (limit reached, time conflict, ...). */
+.new-appointment__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
+  font-size: 0.875rem;
+}
+
+.new-appointment__error svg {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+  color: var(--color-danger);
+}
+
+/* ===== Buttons: on a phone the two buttons share the width ===== */
+.new-appointment__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.new-appointment__actions .button {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 30rem) {
+  .new-appointment__actions .button {
+    flex: 0 0 auto;
+  }
+}
+
+/* ===== Possible duplicate of the new customer ===== */
+.appt-duplicate {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-sage);
+  border-radius: var(--radius);
+  background: var(--color-sage-soft);
+}
+
+/* It receives focus when shown, but a box outline around a text block
+   would look odd. */
+.appt-duplicate:focus {
+  outline: none;
+}
+
+.appt-duplicate > svg {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-sage-dark);
+}
+
+.appt-duplicate__content {
+  min-width: 0;
+  flex: 1;
+}
+
+.appt-duplicate__title {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.appt-duplicate__text {
+  margin: 0.125rem 0 0.75rem;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.appt-duplicate__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.appt-duplicate__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.appt-duplicate__name {
+  font-weight: var(--font-weight-medium);
+}
+
+.appt-duplicate__phone {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.appt-duplicate__reason {
+  padding: 0.125rem 0.625rem;
+  border-radius: 9999px;
+  background: var(--color-sage-soft);
+  color: var(--color-sage-dark);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The "choose" button goes to its own full-width row on a phone. */
+.appt-duplicate__item .button {
+  flex: 1 1 100%;
+}
+
+@media (min-width: 30rem) {
+  .appt-duplicate__item .button {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+  }
+}

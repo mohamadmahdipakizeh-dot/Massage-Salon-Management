@@ -60,6 +60,7 @@ export interface Appointment {
 
   // Optional, entered manually.
   massageType?: string
+  notes?: string
 
   status: AppointmentStatus
   paymentStatus: PaymentStatus

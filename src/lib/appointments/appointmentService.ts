@@ -1,7 +1,13 @@
+import { cleanCustomerInput } from '../customers/customersLogic'
+import type {
+  CustomerInput,
+  CustomerInputError,
+} from '../customers/customersLogic'
 import { db } from '../db/database'
 import type {
   Appointment,
   AppointmentStatus,
+  Customer,
   EntityId,
   PaymentStatus,
 } from '../db/types'
@@ -60,6 +66,16 @@ export type SaveAppointmentResult =
   // says which one; the screen turns it into a Persian message.
   | { ok: false; error: 'rule_violation'; violation: RuleViolation }
 
+// Everything needed to create an appointment together with a brand-new
+// customer (the "new customer" tab of the New Appointment dialog).
+export type NewAppointmentWithoutCustomer = Omit<NewAppointmentInput, 'customerId'>
+
+// Result of creating an appointment together with a new customer.
+export type SaveAppointmentWithNewCustomerResult =
+  | { ok: true; appointment: Appointment; customer: Customer }
+  | { ok: false; error: CustomerInputError | AppointmentDetailsError }
+  | { ok: false; error: 'rule_violation'; violation: RuleViolation }
+
 // ===== Helpers =====
 
 // Loads every appointment that could affect a check for `date`: the day
@@ -70,8 +86,9 @@ async function loadAppointmentsAround(date: string): Promise<Appointment[]> {
   return db.appointments.where('date').anyOf(getDatesToCheck(date)).toArray()
 }
 
-// Copies cleaned details onto an appointment object. An empty massage type
-// removes the field, so clearing the text in the edit form really clears it.
+// Copies cleaned details onto an appointment object. An empty massage type or
+// empty notes remove the field, so clearing the text in the edit form really
+// clears it.
 function applyDetails(
   appointment: Appointment,
   details: CleanAppointmentDetails,
@@ -83,6 +100,37 @@ function applyDetails(
   } else {
     appointment.massageType = details.massageType
   }
+  if (details.notes === null) {
+    delete appointment.notes
+  } else {
+    appointment.notes = details.notes
+  }
+}
+
+// Builds the record of a new appointment (not saved yet). Used by both create
+// functions so a new appointment always gets the same defaults.
+function buildNewAppointment(
+  input: NewAppointmentWithoutCustomer,
+  customerId: EntityId,
+  status: AppointmentStatus,
+  details: CleanAppointmentDetails,
+): Appointment {
+  const now = Date.now()
+  const appointment: Appointment = {
+    id: crypto.randomUUID(),
+    customerId,
+    date: input.date,
+    startMinute: input.startMinute,
+    durationMinutes: input.durationMinutes,
+    status,
+    paymentStatus: input.paymentStatus ?? 'unpaid',
+    amountToman: details.amountToman,
+    reminderMinutes: details.reminderMinutes,
+    createdAt: now,
+    updatedAt: now,
+  }
+  applyDetails(appointment, details)
+  return appointment
 }
 
 // ===== Create =====
@@ -135,31 +183,98 @@ export async function createAppointment(
         }
       }
 
-      const now = Date.now()
-      const appointment: Appointment = {
-        id: crypto.randomUUID(),
-        customerId: input.customerId,
-        date: input.date,
-        startMinute: input.startMinute,
-        durationMinutes: input.durationMinutes,
+      const appointment = buildNewAppointment(
+        input,
+        input.customerId,
         status,
-        paymentStatus: input.paymentStatus ?? 'unpaid',
-        amountToman: details.value.amountToman,
-        reminderMinutes: details.value.reminderMinutes,
-        createdAt: now,
-        updatedAt: now,
-      }
-      applyDetails(appointment, details.value)
-
+        details.value,
+      )
       await db.appointments.add(appointment)
       return { ok: true, appointment }
     },
   )
 }
 
+// Creates a NEW customer and their first appointment together, in one
+// transaction (the "new customer" tab of the New Appointment dialog).
+//
+// All checks (customer fields, details, time rules, daily limit, conflicts)
+// run BEFORE anything is written. So if the appointment is refused, no
+// customer is created; and if one of the two writes fails, the database
+// transaction undoes the other.
+//
+// It does NOT look for duplicate customers: the screen should call
+// findDuplicateCustomers first and let the user decide, as on the Customers
+// screen.
+export async function createAppointmentWithNewCustomer(
+  customerInput: CustomerInput,
+  appointmentInput: NewAppointmentWithoutCustomer,
+): Promise<SaveAppointmentWithNewCustomerResult> {
+  // Errors are reported in form order: customer fields first.
+  const customerData = cleanCustomerInput(customerInput)
+  if (!customerData.ok) {
+    return customerData
+  }
+  const details = cleanAppointmentDetails(appointmentInput)
+  if (!details.ok) {
+    return details
+  }
+  const timeCheck = validateAppointmentTime(appointmentInput)
+  if (!timeCheck.ok) {
+    return { ok: false, error: 'rule_violation', violation: timeCheck.violation }
+  }
+
+  const status = appointmentInput.status ?? 'reserved'
+
+  return db.transaction(
+    'rw',
+    db.customers,
+    db.appointments,
+    async (): Promise<SaveAppointmentWithNewCustomerResult> => {
+      const existing = await loadAppointmentsAround(appointmentInput.date)
+      const ruleCheck = checkAppointmentRules(
+        {
+          date: appointmentInput.date,
+          startMinute: appointmentInput.startMinute,
+          durationMinutes: appointmentInput.durationMinutes,
+          status,
+        },
+        existing,
+      )
+      if (!ruleCheck.ok) {
+        return {
+          ok: false,
+          error: 'rule_violation',
+          violation: ruleCheck.violation,
+        }
+      }
+
+      const now = Date.now()
+      const customer: Customer = {
+        id: crypto.randomUUID(),
+        name: customerData.value.name,
+        phone: customerData.value.phone,
+        createdAt: now,
+        updatedAt: now,
+        deletedAt: null,
+      }
+      const appointment = buildNewAppointment(
+        appointmentInput,
+        customer.id,
+        status,
+        details.value,
+      )
+
+      await db.customers.add(customer)
+      await db.appointments.add(appointment)
+      return { ok: true, appointment, customer }
+    },
+  )
+}
+
 // ===== Edit =====
 
-// Changes date, time, duration, massage type, amount and reminder of an
+// Changes date, time, duration, massage type, notes, amount and reminder of an
 // existing appointment. The time rules are re-checked only when the date,
 // start or duration really changed (the appointment itself is excluded from
 // the check). A cancelled or no-show appointment can always be edited,

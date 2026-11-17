@@ -1,0 +1,148 @@
+/* Monthly Jalali calendar (Phase 8.9). */
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+}
+
+/* ===== Header: previous arrow, month title, next arrow ===== */
+.calendar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.calendar__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: var(--font-weight-bold);
+}
+
+.calendar__nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.calendar__nav svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.calendar__nav:disabled {
+  color: var(--color-text-muted);
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .calendar__nav:hover:not(:disabled) {
+    background: var(--color-primary-soft);
+  }
+}
+
+/* ===== Day grid ===== */
+.calendar__grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.calendar__weekday {
+  padding: 0.25rem 0 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
+}
+
+.calendar__cell {
+  padding: 0.125rem 0;
+  text-align: center;
+}
+
+/* A day: a round, touch-friendly button (2.75rem high, 44px). */
+.calendar__day {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.75rem;
+  margin: 0 auto;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .calendar__day:hover:not(.calendar__day--selected) {
+    background: var(--color-primary-soft);
+  }
+}
+
+/* Today: a green ring (so it differs from the selected day, which is
+   filled). */
+.calendar__day--today {
+  border-color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Selected day: filled green. */
+.calendar__day--selected {
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: var(--font-weight-bold);
+}
+
+/* The small dot under a day that has appointments. Both side offsets are 0
+   with automatic side margins, which centers it in either text direction. */
+.calendar__dot {
+  position: absolute;
+  bottom: 0.25rem;
+  inset-inline: 0;
+  width: 0.3125rem;
+  height: 0.3125rem;
+  margin-inline: auto;
+  border-radius: 9999px;
+  background: var(--color-sage-dark);
+}
+
+.calendar__day--selected .calendar__dot {
+  background: #fff;
+}
+
+/* ===== Line that says which day is selected ===== */
+.calendar__selected {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--radius);
+  background: var(--color-sage-soft);
+  color: var(--color-sage-dark);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
+}
+
+.calendar__selected svg {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+}

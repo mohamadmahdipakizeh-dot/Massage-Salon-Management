@@ -1,0 +1,109 @@
+/* Customer picker inside the New Appointment dialog (Phase 8.9). */
+.customer-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.customer-picker__status {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.customer-picker__message {
+  margin: 0;
+  padding: 0.75rem 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.customer-picker__error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
+  font-size: 0.875rem;
+}
+
+.customer-picker__error p {
+  margin: 0;
+}
+
+.customer-picker__error svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-danger);
+}
+
+/* The list scrolls by itself, so a long customer list does not make the
+   whole dialog very tall. */
+.customer-picker__list {
+  max-height: 13rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.customer-picker__list li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.customer-picker__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.customer-picker__item:focus-visible {
+  outline-offset: -2px;
+}
+
+.customer-picker__item--selected {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.customer-picker__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The phone sits at the end of the row; the check icon (when chosen) after it. */
+.customer-picker__phone {
+  margin-inline-start: auto;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-regular);
+}
+
+.customer-picker__item svg {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+@media (hover: hover) {
+  .customer-picker__item:not(.customer-picker__item--selected):hover {
+    background: var(--color-sage-soft);
+  }
+}
