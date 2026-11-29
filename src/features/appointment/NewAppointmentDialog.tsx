@@ -1,53 +1,41 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { AlertIcon, AppointmentsIcon } from '../../app/icons'
+import { Dialog } from '../../components/Dialog'
+import { loadSelectableCustomers } from '../../lib/appointments/appointmentCustomers'
 import {
   checkAppointmentForm,
   checkAppointmentTimeFields,
-  CUSTOM_DURATION_CHOICE,
   DEFAULT_DURATION_CHOICE,
-  DURATION_PRESETS,
-  getFormDuration,
-  parseStartTime,
 } from '../../lib/appointments/appointmentForm'
-import type {
-  AppointmentFormErrors,
-  AppointmentFormValues,
-} from '../../lib/appointments/appointmentForm'
-import { formatDuration, getTimeRangeText } from '../../lib/appointments/appointmentDisplay'
-import { loadSelectableCustomers } from '../../lib/appointments/appointmentCustomers'
+import type { AppointmentFormValues } from '../../lib/appointments/appointmentForm'
 import {
   createAppointment,
   createAppointmentWithNewCustomer,
 } from '../../lib/appointments/appointmentService'
-import { MAX_NOTES_LENGTH } from '../../lib/appointments/appointmentLogic'
 import {
   cleanCustomerInput,
   findPossibleDuplicates,
 } from '../../lib/customers/customersLogic'
 import type { DuplicateMatch } from '../../lib/customers/customersLogic'
 import type { Appointment } from '../../lib/db/types'
-import { Dialog } from '../../components/Dialog'
-import { shiftJalaliMonth } from '../../lib/time/jalali'
-import { getTodayInTehran } from '../../lib/time/today'
 import { toPersianDigits } from '../../lib/time/format'
-import { canShiftMonth, getShownMonthOf } from './calendarMonth'
-import type { ShownMonth } from './calendarMonth'
-import {
-  describeSaveFailure,
-  getFormErrorMessage,
-  SAVE_ERROR_MESSAGE,
-} from './appointmentFormMessages'
-import type {
-  FailureField,
-  SaveFailureMessage,
-} from './appointmentFormMessages'
 import {
   describeDuplicateMatch,
   getCustomerErrorMessage,
 } from '../customers/messages'
+import {
+  describeSaveFailure,
+  messagesFromFormErrors,
+  SAVE_ERROR_MESSAGE,
+} from './appointmentFormMessages'
+import type {
+  FailureField,
+  FieldMessages,
+  SaveFailureMessage,
+} from './appointmentFormMessages'
+import AppointmentFields from './AppointmentFields'
 import CustomerPicker from './CustomerPicker'
-import JalaliCalendar from './JalaliCalendar'
 import './NewAppointmentDialog.css'
 
 interface NewAppointmentDialogProps {
@@ -61,38 +49,14 @@ interface NewAppointmentDialogProps {
   onSaved: (appointment: Appointment) => void
 }
 
-// Error messages of the fields, by field. A missing key means "no error".
-type FieldMessages = Partial<
-  Record<Exclude<FailureField, null>, string>
->
-
-// The date picker needs a set of days with appointments; the dialog does not
-// show dots, so it always passes this empty set.
-const NO_MARKED_DATES: ReadonlySet<string> = new Set()
-
-// Turns the codes found by the form check into messages per field.
-function messagesFromFormErrors(errors: AppointmentFormErrors): FieldMessages {
-  const messages: FieldMessages = {}
-  if (errors.customer) {
-    messages.customer = getFormErrorMessage(errors.customer)
-  }
-  if (errors.startTime) {
-    messages.startTime = getFormErrorMessage(errors.startTime)
-  }
-  if (errors.duration) {
-    messages.duration = getFormErrorMessage(errors.duration)
-  }
-  return messages
-}
-
 // Which customer the appointment is booked for.
 type CustomerMode = 'existing' | 'new'
 
 // The dialog that books a new appointment, for an EXISTING customer (picked
 // from a list) or for a NEW customer (name and phone typed in the dialog).
 //
-// The user picks or types the customer, a day in the Jalali calendar, a start time and a
-// duration; the end time is calculated and shown, never typed. The massage
+// The user picks or types the customer, a day in the Jalali calendar, a start
+// time and a duration; the end time is calculated and shown, never typed. The massage
 // type and notes are optional free text.
 //
 // The dialog only collects and checks the typed values. The daily limit and
@@ -101,8 +65,8 @@ type CustomerMode = 'existing' | 'new'
 // the customer and the appointment are saved together: if the appointment is
 // refused, no customer is created. Before saving, the dialog warns when a
 // customer with the same phone or name already exists (the user decides; the
-// same rule as the Customers screen). A new appointment is saved as reserved, unpaid, with amount 0 and the default reminder
-// (approved decision).
+// same rule as the Customers screen). A new appointment is saved as reserved,
+// unpaid, with amount 0 and the default reminder (approved decision).
 function NewAppointmentDialog({
   initialDate,
   onClose,
@@ -124,14 +88,6 @@ function NewAppointmentDialog({
   // user changed the name/phone since); [] is never stored.
   const [duplicates, setDuplicates] = useState<DuplicateMatch[] | null>(null)
   const duplicateWarningRef = useRef<HTMLDivElement>(null)
-  // The month shown by the date picker. It starts on the month of the
-  // initial date, and moves when the user clicks the arrows.
-  const [shownMonth, setShownMonth] = useState<ShownMonth>(() =>
-    getShownMonthOf(initialDate),
-  )
-  // Today in Tehran, only used to mark today in the date picker.
-  const [today] = useState(getTodayInTehran)
-
   const [fieldMessages, setFieldMessages] = useState<FieldMessages>({})
   // A message about the whole form (limit reached, time conflict, ...).
   const [formMessage, setFormMessage] = useState<string | null>(null)
@@ -225,24 +181,6 @@ function NewAppointmentDialog({
       })
     }
   }
-
-  function changeMonth(monthsToAdd: number) {
-    setShownMonth((current) =>
-      canShiftMonth(current, monthsToAdd)
-        ? shiftJalaliMonth(current.year, current.month, monthsToAdd)
-        : current,
-    )
-  }
-
-  // The end time is shown while the user types, as soon as both the start
-  // time and the duration are valid. It is never stored: it is always
-  // start + duration.
-  const startMinute = parseStartTime(values.startTime)
-  const durationMinutes = getFormDuration(values)
-  const endText =
-    startMinute !== null && durationMinutes !== null
-      ? getTimeRangeText(startMinute, durationMinutes)
-      : null
 
   // Saves for an existing customer.
   async function saveForExistingCustomer() {
@@ -363,11 +301,11 @@ function NewAppointmentDialog({
       >
         {/* ----- Customer: pick an existing one or type a new one ----- */}
         <div
-          className="new-appointment__group"
+          className="appointment-fields__group"
           role="group"
           aria-labelledby="appointment-group-customer"
         >
-          <p id="appointment-group-customer" className="new-appointment__legend">
+          <p id="appointment-group-customer" className="appointment-fields__legend">
             مشتری
           </p>
 
@@ -449,209 +387,12 @@ function NewAppointmentDialog({
           )}
         </div>
 
-        {/* ----- Date: the same Jalali calendar as the screen ----- */}
-        <div
-          className="new-appointment__group"
-          role="group"
-          aria-labelledby="appointment-group-date"
-        >
-          <p id="appointment-group-date" className="new-appointment__legend">
-            تاریخ نوبت
-          </p>
-          <JalaliCalendar
-            year={shownMonth.year}
-            month={shownMonth.month}
-            selectedDate={values.date}
-            today={today}
-            datesWithAppointments={NO_MARKED_DATES}
-            canGoPrevious={canShiftMonth(shownMonth, -1)}
-            canGoNext={canShiftMonth(shownMonth, 1)}
-            onSelectDate={(date) => changeValues({ date }, null)}
-            onChangeMonth={changeMonth}
-          />
-        </div>
-
-        {/* ----- Time ----- */}
-        <div
-          className="new-appointment__group"
-          role="group"
-          aria-labelledby="appointment-group-time"
-        >
-          <p id="appointment-group-time" className="new-appointment__legend">
-            زمان
-          </p>
-
-          <div className="new-appointment__row">
-            <div className="appt-field">
-              <label className="appt-field__label" htmlFor="appointment-start">
-                ساعت شروع
-              </label>
-              <input
-                id="appointment-start"
-                type="text"
-                // Times are typed left to right, but sit at the right edge
-                // like the other fields of this right-to-left form.
-                dir="ltr"
-                className="appt-field__input appt-field__input--ltr"
-                placeholder="14:30"
-                autoComplete="off"
-                value={values.startTime}
-                onChange={(event) =>
-                  changeValues({ startTime: event.target.value }, 'startTime')
-                }
-                aria-invalid={fieldMessages.startTime ? true : undefined}
-                aria-describedby={
-                  fieldMessages.startTime
-                    ? 'appointment-start-error'
-                    : 'appointment-start-hint'
-                }
-              />
-              {fieldMessages.startTime ? (
-                <p id="appointment-start-error" className="appt-field__error">
-                  {fieldMessages.startTime}
-                </p>
-              ) : (
-                <p id="appointment-start-hint" className="appt-field__hint">
-                  ساعت ۲۴ ساعته، مثل 14:30
-                </p>
-              )}
-            </div>
-
-            <div className="appt-field">
-              <label className="appt-field__label" htmlFor="appointment-duration">
-                مدت نوبت
-              </label>
-              <select
-                id="appointment-duration"
-                className="appt-field__input"
-                value={values.durationChoice}
-                onChange={(event) =>
-                  changeValues({ durationChoice: event.target.value }, 'duration')
-                }
-              >
-                {DURATION_PRESETS.map((minutes) => (
-                  <option key={minutes} value={String(minutes)}>
-                    {formatDuration(minutes)}
-                  </option>
-                ))}
-                <option value={CUSTOM_DURATION_CHOICE}>مدت دیگر…</option>
-              </select>
-            </div>
-          </div>
-
-          {values.durationChoice === CUSTOM_DURATION_CHOICE && (
-            <div className="appt-field">
-              <label className="appt-field__label" htmlFor="appointment-custom-duration">
-                مدت به دقیقه
-              </label>
-              <input
-                id="appointment-custom-duration"
-                type="text"
-                inputMode="numeric"
-                dir="ltr"
-                className="appt-field__input appt-field__input--ltr"
-                placeholder="75"
-                autoComplete="off"
-                value={values.customDuration}
-                onChange={(event) =>
-                  changeValues({ customDuration: event.target.value }, 'duration')
-                }
-                aria-invalid={fieldMessages.duration ? true : undefined}
-                aria-describedby={
-                  fieldMessages.duration ? 'appointment-duration-error' : undefined
-                }
-              />
-              {fieldMessages.duration && (
-                <p id="appointment-duration-error" className="appt-field__error">
-                  {fieldMessages.duration}
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* The end time cannot be edited: it is start time + duration. */}
-          <div className="appt-field">
-            <span className="appt-field__label">ساعت پایان</span>
-            <p className="appt-readonly" aria-live="polite">
-              {endText ? (
-                <>
-                  <span dir="ltr">{endText.end}</span>
-                  {endText.endsNextDay && (
-                    <span className="appt-readonly__note">(فردا)</span>
-                  )}
-                </>
-              ) : (
-                <span className="appt-readonly__empty">
-                  بعد از وارد کردن ساعت و مدت، محاسبه می‌شود
-                </span>
-              )}
-            </p>
-          </div>
-        </div>
-
-        {/* ----- Optional details ----- */}
-        <div
-          className="new-appointment__group"
-          role="group"
-          aria-labelledby="appointment-group-details"
-        >
-          <p id="appointment-group-details" className="new-appointment__legend">
-            جزئیات
-          </p>
-
-          <div className="appt-field">
-            <label className="appt-field__label" htmlFor="appointment-massage-type">
-              نوع ماساژ (اختیاری)
-            </label>
-            <input
-              id="appointment-massage-type"
-              type="text"
-              className="appt-field__input"
-              autoComplete="off"
-              value={values.massageType}
-              onChange={(event) =>
-                changeValues({ massageType: event.target.value }, 'massageType')
-              }
-              aria-invalid={fieldMessages.massageType ? true : undefined}
-              aria-describedby={
-                fieldMessages.massageType ? 'appointment-massage-type-error' : undefined
-              }
-            />
-            {fieldMessages.massageType && (
-              <p id="appointment-massage-type-error" className="appt-field__error">
-                {fieldMessages.massageType}
-              </p>
-            )}
-          </div>
-
-          <div className="appt-field">
-            <label className="appt-field__label" htmlFor="appointment-notes">
-              توضیحات (اختیاری)
-            </label>
-            <textarea
-              id="appointment-notes"
-              className="appt-field__input appt-field__textarea"
-              rows={3}
-              value={values.notes}
-              onChange={(event) =>
-                changeValues({ notes: event.target.value }, 'notes')
-              }
-              aria-invalid={fieldMessages.notes ? true : undefined}
-              aria-describedby={
-                fieldMessages.notes ? 'appointment-notes-error' : 'appointment-notes-hint'
-              }
-            />
-            {fieldMessages.notes ? (
-              <p id="appointment-notes-error" className="appt-field__error">
-                {fieldMessages.notes}
-              </p>
-            ) : (
-              <p id="appointment-notes-hint" className="appt-field__hint">
-                حداکثر {toPersianDigits(MAX_NOTES_LENGTH)} نویسه
-              </p>
-            )}
-          </div>
-        </div>
+        {/* ----- Date, time and details: the fields shared with the edit form ----- */}
+        <AppointmentFields
+          values={values}
+          messages={fieldMessages}
+          onChange={changeValues}
+        />
 
         {/* Possible duplicate of the new customer: the user decides. */}
         {duplicates !== null && (

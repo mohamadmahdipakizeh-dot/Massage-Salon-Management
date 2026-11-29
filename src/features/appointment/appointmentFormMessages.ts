@@ -1,4 +1,5 @@
 import type { AppointmentFormErrors } from '../../lib/appointments/appointmentForm'
+import type { AmountInputError } from '../../lib/appointments/appointmentMoney'
 import {
   MAX_MASSAGE_TYPE_LENGTH,
   MAX_NOTES_LENGTH,
@@ -34,6 +35,16 @@ export function getFormErrorMessage(code: FormErrorCode): string {
   return FORM_ERROR_MESSAGES[code]
 }
 
+// Messages for the amount field of the edit form.
+const AMOUNT_ERROR_MESSAGES: Record<AmountInputError, string> = {
+  amount_required: 'مبلغ را وارد کنید. اگر مبلغی ندارد، 0 بنویسید.',
+  amount_invalid: 'مبلغ باید یک عدد صحیح و بدون اعشار به تومان باشد.',
+}
+
+export function getAmountErrorMessage(code: AmountInputError): string {
+  return AMOUNT_ERROR_MESSAGES[code]
+}
+
 // ===== Failures reported when saving =====
 
 // Shown when saving fails unexpectedly (for example the browser refuses to
@@ -50,7 +61,29 @@ export type FailureField =
   | 'duration'
   | 'massageType'
   | 'notes'
+  | 'amount'
   | null
+
+// Error messages of the form fields, by field. A missing key means "no
+// error" for that field.
+export type FieldMessages = Partial<Record<Exclude<FailureField, null>, string>>
+
+// Turns the codes found by the form check into messages per field.
+export function messagesFromFormErrors(
+  errors: AppointmentFormErrors,
+): FieldMessages {
+  const messages: FieldMessages = {}
+  if (errors.customer) {
+    messages.customer = getFormErrorMessage(errors.customer)
+  }
+  if (errors.startTime) {
+    messages.startTime = getFormErrorMessage(errors.startTime)
+  }
+  if (errors.duration) {
+    messages.duration = getFormErrorMessage(errors.duration)
+  }
+  return messages
+}
 
 export interface SaveFailureMessage {
   field: FailureField
@@ -113,11 +146,19 @@ export function describeSaveFailure(failure: SaveFailure): SaveFailureMessage {
         field: 'customer',
         message: 'این مشتری پیدا نشد؛ ممکن است حذف شده باشد. مشتری دیگری انتخاب کنید.',
       }
-    // The dialog always sends a valid amount and reminder, and never edits
-    // an existing appointment, so these cannot normally happen here.
+    // The forms check the amount before saving, so this only happens if the
+    // service disagrees.
     case 'amount_invalid':
+      return { field: 'amount', message: AMOUNT_ERROR_MESSAGES.amount_invalid }
+    // The forms never send a reminder that is not allowed.
     case 'reminder_invalid':
-    case 'not_found':
       return { field: null, message: SAVE_ERROR_MESSAGE }
+    // The appointment was removed or changed elsewhere while the form was
+    // open.
+    case 'not_found':
+      return {
+        field: null,
+        message: 'این نوبت دیگر پیدا نمی‌شود. صفحه را دوباره بارگذاری کنید.',
+      }
   }
 }

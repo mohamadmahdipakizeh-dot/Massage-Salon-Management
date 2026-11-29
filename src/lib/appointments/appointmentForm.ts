@@ -1,3 +1,5 @@
+import type { Appointment } from '../db/types'
+import { formatTime } from '../time/format'
 import { MAX_DURATION_MINUTES, MIN_DURATION_MINUTES } from './rules'
 
 // Pure rules for the "New Appointment" form: turning what the user typed
@@ -143,6 +145,41 @@ export function getFormDuration(
 
   const preset = Number(values.durationChoice)
   return DURATION_PRESETS.some((value) => value === preset) ? preset : null
+}
+
+// ===== Filling the form from a saved appointment =====
+
+// Turns a saved appointment into the values of the form, so the edit form
+// opens with what is stored. The start time is written as "HH:mm". A duration
+// that is one of the select-box choices selects it; any other duration
+// selects "custom" and is written in the minutes field.
+export function getFormValuesFromAppointment(
+  appointment: Pick<
+    Appointment,
+    | 'customerId'
+    | 'date'
+    | 'startMinute'
+    | 'durationMinutes'
+    | 'massageType'
+    | 'notes'
+  >,
+): AppointmentFormValues {
+  const isPreset = DURATION_PRESETS.some(
+    (minutes) => minutes === appointment.durationMinutes,
+  )
+
+  return {
+    customerId: appointment.customerId,
+    date: appointment.date,
+    startTime: formatTime(appointment.startMinute),
+    durationChoice: isPreset
+      ? String(appointment.durationMinutes)
+      : CUSTOM_DURATION_CHOICE,
+    customDuration: isPreset ? '' : String(appointment.durationMinutes),
+    // Fields that were never filled in are not stored: show them empty.
+    massageType: appointment.massageType ?? '',
+    notes: appointment.notes ?? '',
+  }
 }
 
 // ===== Validation =====

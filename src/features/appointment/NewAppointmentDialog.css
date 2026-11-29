@@ -1,27 +1,10 @@
-/* New Appointment dialog (Phase 8.9): form groups, fields and buttons. The
-   dialog frame itself (.dialog) comes from components/Dialog. The field
-   classes start with "appt-" so they do not clash with the Customers form. */
+/* New Appointment dialog (Phase 8.9): customer tabs, duplicate warning, form
+   error and buttons. The dialog frame itself (.dialog) comes from
+   components/Dialog; the form fields come from AppointmentFields.css. */
 .new-appointment {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-}
-
-/* A group of related fields, with a title (role="group" + aria-labelledby
-   tells screen readers which title belongs to the group). */
-.new-appointment__group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.new-appointment__legend {
-  margin: 0;
-  padding: 0;
-  color: var(--color-text);
-  font-size: 0.9375rem;
-  font-weight: var(--font-weight-semibold);
 }
 
 /* ===== Tabs: existing customer / new customer ===== */
@@ -54,119 +37,6 @@
   color: var(--color-primary);
   font-weight: var(--font-weight-semibold);
   box-shadow: var(--shadow-1);
-}
-
-/* Start time and duration side by side on wider screens. */
-.new-appointment__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-}
-
-@media (min-width: 30rem) {
-  .new-appointment__row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* ===== Field: label + input + hint/error ===== */
-.appt-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-
-.appt-field__label {
-  font-size: 0.875rem;
-  font-weight: var(--font-weight-medium);
-}
-
-.appt-field__input {
-  width: 100%;
-  height: 2.75rem;
-  padding: 0 0.875rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 0.9375rem;
-}
-
-.appt-field__input::placeholder {
-  color: var(--color-text-muted);
-}
-
-/* Times and numbers are typed left to right but sit at the right edge. */
-.appt-field__input--ltr {
-  text-align: right;
-}
-
-.appt-field__textarea {
-  height: auto;
-  padding-block: 0.625rem;
-  line-height: 1.8;
-  resize: vertical;
-}
-
-.appt-field__input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: var(--focus-glow);
-}
-
-.appt-field__input[aria-invalid='true'],
-.appt-field__input[aria-invalid='true']:focus {
-  border-color: var(--color-danger);
-}
-
-.appt-field__input[aria-invalid='true']:focus {
-  box-shadow: 0 0 0 3px rgba(186, 26, 26, 0.12);
-}
-
-.appt-field__input:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.appt-field__hint {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
-}
-
-.appt-field__error {
-  margin: 0;
-  color: var(--color-danger);
-  font-size: 0.8125rem;
-  line-height: 1.6;
-}
-
-/* The calculated end time: looks like a field, but it is plain text. */
-.appt-readonly {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  margin: 0;
-  padding: 0 0.875rem;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-bg);
-  font-size: 0.9375rem;
-  font-weight: var(--font-weight-medium);
-}
-
-.appt-readonly__note {
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
-  font-weight: var(--font-weight-regular);
-}
-
-.appt-readonly__empty {
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
-  font-weight: var(--font-weight-regular);
 }
 
 /* An error about the whole form (limit reached, time conflict, ...). */

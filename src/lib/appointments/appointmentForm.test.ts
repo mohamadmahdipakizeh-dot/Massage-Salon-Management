@@ -6,6 +6,7 @@ import {
   CUSTOM_DURATION_CHOICE,
   DEFAULT_DURATION_CHOICE,
   getFormDuration,
+  getFormValuesFromAppointment,
   parseCustomDuration,
   parseStartTime,
 } from './appointmentForm'
@@ -218,5 +219,54 @@ describe('checkAppointmentTimeFields', () => {
       makeValues({ customerId: null, startTime: '', customDuration: '' }),
     )
     expect(result).toEqual({ ok: false, errors: { startTime: 'start_required' } })
+  })
+})
+
+describe('getFormValuesFromAppointment', () => {
+  const stored = {
+    customerId: 'customer-1',
+    date: '2026-11-11',
+    startMinute: 545,
+    durationMinutes: 90,
+  }
+
+  it('fills the form from a stored appointment with a preset duration', () => {
+    expect(
+      getFormValuesFromAppointment({
+        ...stored,
+        massageType: 'سوئدی',
+        notes: 'یادداشت',
+      }),
+    ).toEqual({
+      customerId: 'customer-1',
+      date: '2026-11-11',
+      startTime: '09:05',
+      durationChoice: '90',
+      customDuration: '',
+      massageType: 'سوئدی',
+      notes: 'یادداشت',
+    })
+  })
+
+  it('selects "custom" for a duration that is not in the list', () => {
+    const values = getFormValuesFromAppointment({ ...stored, durationMinutes: 75 })
+    expect(values.durationChoice).toBe(CUSTOM_DURATION_CHOICE)
+    expect(values.customDuration).toBe('75')
+  })
+
+  it('shows missing massage type and notes as empty text', () => {
+    const values = getFormValuesFromAppointment(stored)
+    expect(values.massageType).toBe('')
+    expect(values.notes).toBe('')
+  })
+
+  it('gives values that pass the form check again', () => {
+    const values = getFormValuesFromAppointment({ ...stored, durationMinutes: 75 })
+    const result = checkAppointmentForm(values)
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.value.startMinute).toBe(545)
+      expect(result.value.durationMinutes).toBe(75)
+    }
   })
 })

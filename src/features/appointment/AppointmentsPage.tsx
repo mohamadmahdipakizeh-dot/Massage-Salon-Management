@@ -2,10 +2,12 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { AlertIcon, AppointmentsIcon, PlusIcon } from '../../app/icons'
 import type { Appointment } from '../../lib/db/types'
+import type { DayAppointmentItem } from '../../lib/appointments/appointmentQueries'
 import { summarizeDay } from '../../lib/appointments/appointmentSummaries'
 import { formatJalaliLongDate } from '../../lib/time/jalali'
 import { toPersianDigits } from '../../lib/time/format'
 import AppointmentCard from './AppointmentCard'
+import AppointmentDetailsDialog from './AppointmentDetailsDialog'
 import {
   getDayCountLabel,
   getDayHeading,
@@ -64,6 +66,8 @@ function AppointmentsPage() {
   } = useAppointmentsPage()
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  // The appointment whose details dialog is open (null = closed).
+  const [detailsItem, setDetailsItem] = useState<DayAppointmentItem | null>(null)
 
   // After a new appointment was saved: close the dialog, show the day of the
   // new appointment (the user sees it in the list) and read the data again.
@@ -187,6 +191,7 @@ function AppointmentsPage() {
                       key={item.appointment.id}
                       appointment={item.appointment}
                       customer={item.customer}
+                      onViewDetails={() => setDetailsItem(item)}
                     />
                   ))}
                 </ul>
@@ -223,6 +228,18 @@ function AppointmentsPage() {
           initialDate={selectedDate}
           onClose={() => setIsDialogOpen(false)}
           onSaved={handleSaved}
+        />
+      )}
+
+      {/* Rendered only while open. After each change, the page reads its
+          data again (so the list, calendar dots and summary cards update)
+          while the dialog stays open and shows the saved values. */}
+      {detailsItem !== null && (
+        <AppointmentDetailsDialog
+          key={detailsItem.appointment.id}
+          item={detailsItem}
+          onClose={() => setDetailsItem(null)}
+          onChanged={() => void reload()}
         />
       )}
     </section>

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   describeSaveFailure,
+  getAmountErrorMessage,
   getFormErrorMessage,
+  messagesFromFormErrors,
   SAVE_ERROR_MESSAGE,
 } from './appointmentFormMessages'
 
@@ -84,12 +86,45 @@ describe('describeSaveFailure', () => {
     ).toBe('customer')
   })
 
-  it('uses the general message for failures the dialog cannot cause', () => {
-    for (const error of ['amount_invalid', 'reminder_invalid', 'not_found'] as const) {
-      expect(describeSaveFailure({ ok: false, error })).toEqual({
-        field: null,
-        message: SAVE_ERROR_MESSAGE,
-      })
-    }
+  it('puts an invalid amount on the amount field', () => {
+    expect(describeSaveFailure({ ok: false, error: 'amount_invalid' }).field).toBe(
+      'amount',
+    )
+  })
+
+  it('explains a missing appointment on the whole form', () => {
+    const result = describeSaveFailure({ ok: false, error: 'not_found' })
+    expect(result.field).toBeNull()
+    expect(result.message).toContain('پیدا نمی‌شود')
+  })
+
+  it('uses the general message for a reminder the forms cannot send', () => {
+    expect(describeSaveFailure({ ok: false, error: 'reminder_invalid' })).toEqual({
+      field: null,
+      message: SAVE_ERROR_MESSAGE,
+    })
+  })
+})
+
+describe('getAmountErrorMessage', () => {
+  it('returns a message for each amount error', () => {
+    expect(getAmountErrorMessage('amount_required')).toContain('0')
+    expect(getAmountErrorMessage('amount_invalid')).toContain('عدد صحیح')
+  })
+})
+
+describe('messagesFromFormErrors', () => {
+  it('returns no messages when there are no errors', () => {
+    expect(messagesFromFormErrors({})).toEqual({})
+  })
+
+  it('maps every error to its field', () => {
+    const messages = messagesFromFormErrors({
+      customer: 'customer_required',
+      startTime: 'start_invalid',
+      duration: 'duration_required',
+    })
+    expect(Object.keys(messages).sort()).toEqual(['customer', 'duration', 'startTime'])
+    expect(messages.customer).toBe(getFormErrorMessage('customer_required'))
   })
 })

@@ -14,12 +14,19 @@ interface AppointmentCardProps {
   appointment: Appointment
   // undefined only when the customer record is missing (damaged data).
   customer: Customer | undefined
+  // Called when the user presses «مشاهده جزئیات».
+  onViewDetails: () => void
 }
 
 // One appointment in the day list: time, duration, customer, optional
 // massage type and notes, and two separate badges (appointment status and
-// payment status; one never implies the other).
-function AppointmentCard({ appointment, customer }: AppointmentCardProps) {
+// payment status; one never implies the other) and a button that opens the
+// details dialog.
+function AppointmentCard({
+  appointment,
+  customer,
+  onViewDetails,
+}: AppointmentCardProps) {
   const time = getTimeRangeText(
     appointment.startMinute,
     appointment.durationMinutes,
@@ -66,6 +73,16 @@ function AppointmentCard({ appointment, customer }: AppointmentCardProps) {
         >
           {PAYMENT_LABELS[appointment.paymentStatus]}
         </span>
+      </div>
+
+      <div className="appointment-card__actions">
+        <button
+          type="button"
+          className="button button--secondary appointment-card__details-button"
+          onClick={onViewDetails}
+        >
+          مشاهده جزئیات
+        </button>
       </div>
     </li>
   )

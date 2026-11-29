@@ -125,11 +125,22 @@
   color: var(--payment-unpaid-text);
 }
 
-/* Wider screens: time on the start side, details in the middle, badges on
-   the end side. */
+/* ===== "View details" button ===== */
+.appointment-card__actions {
+  display: flex;
+}
+
+.appointment-card__details-button {
+  min-height: 2.25rem;
+  padding-block: 0;
+  font-size: 0.875rem;
+}
+
+/* Wider screens: time on the start side, details in the middle, then the
+   badges and the details button on the end side. */
 @media (min-width: 40rem) {
   .appointment-card {
-    grid-template-columns: 11rem minmax(0, 1fr) auto;
+    grid-template-columns: 11rem minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 1rem;
   }
