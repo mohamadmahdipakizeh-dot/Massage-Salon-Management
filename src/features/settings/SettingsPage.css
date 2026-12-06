@@ -1,0 +1,215 @@
+/* Settings screen (Phase 8.10). Colors come from the tokens in global.css. */
+
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+.settings-page__subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* ----- Card ----- */
+
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.settings-card__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.settings-card__text,
+.settings-card__hint,
+.settings-card__status,
+.settings-card__warning {
+  margin: 0;
+}
+
+.settings-card__status {
+  font-weight: 600;
+}
+
+.settings-card__hint {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+/* A calm box for the privacy warning (not an error). */
+.settings-card__warning {
+  align-self: stretch;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: var(--color-sage-dark);
+  background: var(--color-sage-soft);
+  border-radius: var(--radius);
+}
+
+/* Full width on phones, natural width on larger screens. */
+.settings-card__action {
+  align-self: stretch;
+}
+
+@media (min-width: 40rem) {
+  .settings-card__action {
+    align-self: flex-start;
+  }
+}
+
+/* ----- Result message ----- */
+
+.settings-notice {
+  align-self: stretch;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+}
+
+.settings-notice p {
+  margin: 0;
+}
+
+.settings-notice--success {
+  color: var(--color-sage-dark);
+  background: var(--color-primary-soft);
+}
+
+.settings-notice--error {
+  color: var(--color-danger-text);
+  background: var(--color-danger-soft);
+}
+
+.settings-notice__file {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  /* A long file name must wrap instead of causing a sideways scroll. */
+  overflow-wrap: anywhere;
+}
+
+/* ----- Buttons side by side (wrap on narrow screens) ----- */
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-self: stretch;
+}
+
+/* ----- Restore: the selected file ----- */
+
+.restore-ready {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.restore-ready__ok {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+/* Label and value rows of the file / current data summary. */
+.settings-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--color-sage-soft);
+  border-radius: var(--radius);
+}
+
+.settings-facts__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.settings-facts__row dt {
+  color: var(--color-text-muted);
+}
+
+.settings-facts__row dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ----- Restore: protective backup step ----- */
+
+.restore-step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.restore-step__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.restore-step__done {
+  margin: 0;
+  color: var(--color-sage-dark);
+  font-weight: 600;
+}
+
+/* The whole row is the tap target of the checkbox. */
+.restore-step__check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.restore-step__check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+}
+
+/* ----- Restore: final confirmation (same look as the cancel confirmation of an appointment) ----- */
+
+.settings-confirm {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: var(--color-danger-text);
+  background: var(--color-danger-soft);
+  border-radius: var(--radius);
+}
+
+.settings-confirm svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.settings-confirm__title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.settings-confirm__text {
+  margin: 0.25rem 0 0.75rem;
+}

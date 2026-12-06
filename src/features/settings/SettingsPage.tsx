@@ -1,9 +1,21 @@
-import PlaceholderPage from '../../components/PlaceHolderPage'
+import BackupSection from './BackupSection'
+import RestoreSection from './RestoreSection'
+import { SETTINGS_SUBTITLE } from './settingsMessages'
+import './SettingsPage.css'
 
-// Temporary empty page for the Settings section (Phase 8.3).
-// It will be replaced by the real Settings screen in a later phase.
+// The Settings screen (Phase 8.10).
+// It has no <h1>: the top bar (AppShell) already shows the page title.
+//
+// Two cards: "Backup" (download a backup file) and "Restore" (replace the
+// current data with a backup file).
 function SettingsPage() {
-  return <PlaceholderPage sectionName="تنظیمات" />
+  return (
+    <div className="settings-page">
+      <p className="settings-page__subtitle">{SETTINGS_SUBTITLE}</p>
+      <BackupSection />
+      <RestoreSection />
+    </div>
+  )
 }
 
 export default SettingsPage
