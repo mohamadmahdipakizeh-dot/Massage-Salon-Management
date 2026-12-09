@@ -2,6 +2,7 @@ import {
   MAX_MASSAGE_TYPE_LENGTH,
   MAX_NOTES_LENGTH,
 } from '../appointments/appointmentLogic'
+import { MAX_EDIT_REASON_LENGTH } from '../appointments/historyEditReason'
 import type {
   Appointment,
   AppointmentStatus,
@@ -233,6 +234,22 @@ function readAppointment(raw: unknown): RecordCheck<Appointment> {
     return { ok: false, field: 'notes' }
   }
 
+  // lastHistoryEdit is optional: the note left by an edit made from History
+  // (when it happened and why). It must be kept, so it is checked here too.
+  const rawNote = raw.lastHistoryEdit
+  let lastHistoryEdit: { at: number; reason: string } | undefined
+  if (rawNote !== undefined) {
+    if (
+      !isRecord(rawNote) ||
+      !isTimestamp(rawNote.at) ||
+      !isNonEmptyString(rawNote.reason) ||
+      rawNote.reason.length > MAX_EDIT_REASON_LENGTH
+    ) {
+      return { ok: false, field: 'lastHistoryEdit' }
+    }
+    lastHistoryEdit = { at: rawNote.at, reason: rawNote.reason }
+  }
+
   const status = APPOINTMENT_STATUSES.find((item) => item === raw.status)
   if (status === undefined) return { ok: false, field: 'status' }
   const paymentStatus = PAYMENT_STATUSES.find((item) => item === raw.paymentStatus)
@@ -270,6 +287,7 @@ function readAppointment(raw: unknown): RecordCheck<Appointment> {
   // Optional fields are added only when present, so no empty keys are created.
   if (massageType !== undefined) value.massageType = massageType
   if (notes !== undefined) value.notes = notes
+  if (lastHistoryEdit !== undefined) value.lastHistoryEdit = lastHistoryEdit
 
   return { ok: true, value }
 }

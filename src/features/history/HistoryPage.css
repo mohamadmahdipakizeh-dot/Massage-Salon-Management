@@ -1,0 +1,72 @@
+/* History screen (Phase 8.11). The page root also has the class
+   "appointments-page" (status colors and spacing) and reuses the card classes
+   of the Appointments screen; only History-specific parts are styled here. */
+
+/* ===== Search box ===== */
+
+/* The label is for screen readers; the placeholder tells sighted users. */
+.history-search__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ===== List ===== */
+
+.history-count {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.history-more {
+  align-self: center;
+}
+
+/* ===== Card parts that the Appointments card does not have ===== */
+
+.history-card__date {
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Small pill after the name of a deleted customer. */
+.history-card__tag {
+  margin-inline-start: 0.5rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-sage-soft);
+  color: var(--color-sage-dark);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-medium);
+}
+
+.history-card__phone,
+.history-card__amount,
+.history-card__edit {
+  margin: 0.125rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.history-card__amount {
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
+/* The reason of an edit can be long: show at most 2 lines on the card. */
+.history-card__edit {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}

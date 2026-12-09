@@ -1,0 +1,53 @@
+/* The "reason of the change" parts (Phase 8.11): the hint at the top of the
+   details dialog and the reason panel. The field itself uses the .appt-field
+   classes of AppointmentFields.css. */
+
+/* The hint at the top of the details dialog when it opens from History. */
+.edit-reason__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+/* The panel that asks for the reason before a status or payment change is
+   saved. It looks like the cancel confirmation, but in a calm color. */
+.edit-reason-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-sage-soft);
+}
+
+/* The panel receives focus through its text box, so no outline is needed
+   around the block itself. */
+.edit-reason-panel:focus {
+  outline: none;
+}
+
+.edit-reason-panel__title {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The extra warning that cancelling frees the time (danger color). */
+.edit-reason-panel__warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--color-danger-text);
+  font-size: 0.875rem;
+}
+
+.edit-reason-panel__warning svg {
+  flex-shrink: 0;
+}
+
+.edit-reason-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

@@ -11,7 +11,14 @@ import {
   formatToman,
 } from '../../lib/appointments/appointmentMoney'
 import { updateAppointmentDetails } from '../../lib/appointments/appointmentService'
+import { updateDetailsFromHistory } from '../../lib/appointments/historyEdit'
+import {
+  cleanEditReason,
+  isEditReasonError,
+} from '../../lib/appointments/historyEditReason'
 import type { Appointment } from '../../lib/db/types'
+import { getEditReasonErrorMessage } from './editReasonMessages'
+import EditReasonField from './EditReasonField'
 import {
   describeSaveFailure,
   getAmountErrorMessage,
@@ -28,6 +35,10 @@ interface AppointmentEditFormProps {
   onCancel: () => void
   // Called after the changes were saved, with the saved appointment.
   onSaved: (appointment: Appointment) => void
+  // True when the form was opened from the History screen: the user must then
+  // write the reason of the change, and it is saved with the appointment.
+  // Left out (false) on the Appointments screen, where nothing changes.
+  requireReason?: boolean
 }
 
 // The form that edits a saved appointment: date, start time, duration, massage
@@ -42,10 +53,15 @@ interface AppointmentEditFormProps {
 // or duration changed, updateAppointmentDetails checks the daily limit and
 // the time conflicts again inside its database transaction, and a refusal is
 // shown here as a message (the appointment is not changed).
+//
+// From History (`requireReason`), a "reason" field is added. The form checks
+// it together with the other fields, and the changes are saved with
+// updateDetailsFromHistory, which stores the reason and the date of the edit.
 function AppointmentEditForm({
   appointment,
   onCancel,
   onSaved,
+  requireReason = false,
 }: AppointmentEditFormProps) {
   // The form opens with the stored values.
   const [values, setValues] = useState<AppointmentFormValues>(() =>
@@ -53,6 +69,11 @@ function AppointmentEditForm({
   )
   // The amount is typed as text and checked when the form is saved.
   const [amountText, setAmountText] = useState(String(appointment.amountToman))
+
+  // The reason of the change (used only when `requireReason` is true) and its
+  // error message.
+  const [reasonText, setReasonText] = useState('')
+  const [reasonMessage, setReasonMessage] = useState<string | undefined>(undefined)
 
   const [fieldMessages, setFieldMessages] = useState<FieldMessages>({})
   // A message about the whole form (limit reached, time conflict, ...).
@@ -94,6 +115,12 @@ function AppointmentEditForm({
     }
   }
 
+  function changeReason(text: string) {
+    setReasonText(text)
+    setFormMessage(null)
+    setReasonMessage(undefined)
+  }
+
   function changeAmount(text: string) {
     setAmountText(text)
     setFormMessage(null)
@@ -110,7 +137,9 @@ function AppointmentEditForm({
     // Check every field first and report all problems at once.
     const timeCheck = checkAppointmentTimeFields(values)
     const amountCheck = checkAmountInput(amountText)
-    if (!timeCheck.ok || !amountCheck.ok) {
+    // The reason is checked only when it is required (History).
+    const reasonCheck = requireReason ? cleanEditReason(reasonText) : null
+    if (!timeCheck.ok || !amountCheck.ok || (reasonCheck !== null && !reasonCheck.ok)) {
       const messages: FieldMessages = timeCheck.ok
         ? {}
         : messagesFromFormErrors(timeCheck.errors)
@@ -118,14 +147,20 @@ function AppointmentEditForm({
         messages.amount = getAmountErrorMessage(amountCheck.error)
       }
       setFieldMessages(messages)
+      setReasonMessage(
+        reasonCheck !== null && !reasonCheck.ok
+          ? getEditReasonErrorMessage(reasonCheck.error)
+          : undefined,
+      )
       setFocusRequest((count) => count + 1)
       return
     }
     setFieldMessages({})
+    setReasonMessage(undefined)
     setIsSaving(true)
 
     try {
-      const result = await updateAppointmentDetails(appointment.id, {
+      const details = {
         date: timeCheck.value.date,
         startMinute: timeCheck.value.startMinute,
         durationMinutes: timeCheck.value.durationMinutes,
@@ -135,10 +170,23 @@ function AppointmentEditForm({
         // This form does not edit the reminder. It is sent as it is, because
         // leaving it out would reset it to the default (30 minutes).
         reminderMinutes: appointment.reminderMinutes,
-      })
+      }
+      // From History the change is saved together with its reason and the
+      // date of the edit; elsewhere it is saved as before.
+      const result = requireReason
+        ? await updateDetailsFromHistory(appointment.id, details, reasonText)
+        : await updateAppointmentDetails(appointment.id, details)
 
       if (result.ok) {
         onSaved(result.appointment)
+        return
+      }
+
+      // The data layer refused the reason (the checks above should have found
+      // it already, so this is only a safety net).
+      if (isEditReasonError(result)) {
+        setReasonMessage(getEditReasonErrorMessage(result.error))
+        setFocusRequest((count) => count + 1)
         return
       }
 
@@ -210,6 +258,15 @@ function AppointmentEditForm({
         onChange={changeValues}
         extraDetails={amountField}
       />
+
+      {requireReason && (
+        <EditReasonField
+          id="appointment-edit-reason"
+          value={reasonText}
+          onChange={changeReason}
+          errorMessage={reasonMessage}
+        />
+      )}
 
       {formMessage && (
         <p className="appointment-details__error" role="alert">

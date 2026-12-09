@@ -18,6 +18,7 @@ const FIELD_LABELS: Record<string, string> = {
   durationMinutes: 'مدت نوبت',
   massageType: 'نوع ماساژ',
   notes: 'توضیحات',
+  lastHistoryEdit: 'ویرایش از تاریخچه',
   status: 'وضعیت',
   paymentStatus: 'وضعیت پرداخت',
   amountToman: 'مبلغ',

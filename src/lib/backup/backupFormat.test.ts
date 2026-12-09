@@ -114,6 +114,19 @@ describe('parseBackup: valid files', () => {
     }
   })
 
+  it('keeps the note of an edit made from History', () => {
+    const appointments = [
+      makeAppointment({ lastHistoryEdit: { at: 5000, reason: 'مبلغ اشتباه بود' } }),
+    ]
+    const result = parseBackup(
+      serializeBackup(createBackupFile([makeCustomer()], appointments, NOW)),
+    )
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.backup.appointments).toEqual(appointments)
+    }
+  })
+
   it('accepts an empty backup', () => {
     const result = parseBackup(serializeBackup(createBackupFile([], [], NOW)))
     expect(result.ok).toBe(true)
@@ -282,6 +295,23 @@ describe('parseBackup: appointments', () => {
     expect(parseBackup(text)).toEqual({
       ok: false,
       error: { code: 'invalid_appointment', index: 0, field },
+    })
+  })
+
+  it.each([
+    'text',
+    { at: -1, reason: 'دلیل' },
+    { at: 5, reason: '' },
+    { at: 5, reason: 'x'.repeat(201) },
+    { at: 'now', reason: 'دلیل' },
+    { reason: 'دلیل' },
+  ])('rejects a bad lastHistoryEdit: %j', (badValue) => {
+    const text = damagedBackupText((file) => {
+      firstAppointment(file).lastHistoryEdit = badValue
+    })
+    expect(parseBackup(text)).toEqual({
+      ok: false,
+      error: { code: 'invalid_appointment', index: 0, field: 'lastHistoryEdit' },
     })
   })
 

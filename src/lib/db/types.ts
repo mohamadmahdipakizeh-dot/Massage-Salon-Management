@@ -68,7 +68,7 @@ export interface Appointment {
   amountToman: number
   // Minutes before the appointment to remind, or null when reminders are off.
   reminderMinutes: ReminderMinutes | null
-
+  lastHistoryEdit?: {at: number; reason: string}
   // Same meaning as in Customer.
   createdAt: number
   updatedAt: number
