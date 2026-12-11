@@ -1,0 +1,224 @@
+/* Reports screen (Phase 8.13). The page root also has the class
+   "appointments-page" (spacing, message and error styles); only
+   Reports-specific parts are styled here. */
+
+.reports-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* A white card with a thin border, like the other cards of the app. */
+.reports-card {
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.reports-section-title {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.reports-empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* ===== Period picker ===== */
+
+.reports-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Three joined buttons; the chosen one is filled with the primary color. */
+.reports-kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.reports-kinds__button {
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.reports-kinds__button + .reports-kinds__button {
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.reports-kinds__button[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.reports-kinds__button:focus-visible,
+.reports-navigator__arrow:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-glow);
+}
+
+.reports-navigator {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.reports-navigator__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.reports-navigator__title {
+  flex: 1;
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* ===== Summary cards ===== */
+
+.reports-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.reports-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.reports-stat__label {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.reports-stat__value {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.reports-stat__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+/* ===== Chart ===== */
+
+.reports-chart__unit {
+  margin: 0 0 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+/* The SVG scales to the width of its card. */
+.reports-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.reports-chart__grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.reports-chart__axis-text {
+  fill: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.reports-chart__line {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.reports-chart__point {
+  fill: var(--color-surface);
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+/* ===== Daily table ===== */
+
+.reports-table-wrap {
+  overflow-x: auto;
+}
+
+.reports-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.reports-table th,
+.reports-table td {
+  padding: 0.5rem 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.reports-table thead th {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
+}
+
+.reports-table tbody th {
+  font-weight: var(--font-weight-regular);
+}
+
+/* Money is written with English digits, left to right, at the end edge. */
+.reports-table__money {
+  direction: ltr;
+  text-align: end;
+}
+
+.reports-table tfoot th,
+.reports-table tfoot td {
+  border-bottom: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ===== Wider screens ===== */
+
+@media (min-width: 40rem) {
+  .reports-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
