@@ -1,0 +1,57 @@
+/* Floating notice shown above the bottom navigation bar.
+   3.5rem = the bottom bar height used in BottomNav.css / AppShell.css. */
+.update-notice {
+  position: fixed;
+  inset-inline: 0.75rem;
+  bottom: calc(3.5rem + 0.75rem);
+  /* Same maximum width as the bottom bar, centered. */
+  max-width: 40rem;
+  margin-inline: auto;
+  z-index: 50;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+}
+
+.update-notice__text {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  color: var(--color-text);
+}
+
+.update-notice__hint {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.update-notice__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Plain text-style button for "later" / "close". */
+.update-notice__secondary {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  font: inherit;
+  color: var(--color-primary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.update-notice__secondary:hover {
+  background: var(--color-primary-soft);
+}

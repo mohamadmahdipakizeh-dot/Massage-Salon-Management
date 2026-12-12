@@ -2,6 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { openDatabase } from './lib/db/database'
+import { requestPersistentStorage } from './lib/pwa/persistentStorage'
+import UpdateNotice from './features/pwa/UpdateNotice'
 
 // Self-hosted Vazirmatn font (installed via npm, no internet request at runtime).
 // Weights: 400 (regular), 500 (medium), 600 (semibold) and 700 (bold).
@@ -33,8 +35,15 @@ if (!rootElement) {
 // returned promise (openDatabase already catches and logs its own errors).
 void openDatabase()
 
+// Ask the browser not to clear our data automatically when disk space is low
+// (Phase 8.14a). It is only a request: the browser may refuse, and it never
+// replaces backups. The function never throws, so we ignore the promise.
+void requestPersistentStorage()
+
 createRoot(rootElement).render(
   <StrictMode>
     <App />
+    {/* Registers the service worker and shows the "new version" notice. */}
+    <UpdateNotice />
   </StrictMode>,
 )
