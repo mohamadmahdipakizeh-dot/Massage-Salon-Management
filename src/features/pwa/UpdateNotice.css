@@ -1,9 +1,9 @@
 /* Floating notice shown above the bottom navigation bar.
-   3.5rem = the bottom bar height used in BottomNav.css / AppShell.css. */
+   --bottom-nav-height = the bottom bar height (see global.css). */
 .update-notice {
   position: fixed;
   inset-inline: 0.75rem;
-  bottom: calc(3.5rem + 0.75rem);
+  bottom: calc(var(--bottom-nav-height, 3.5rem) + env(safe-area-inset-bottom, 0px) + 0.75rem);
   /* Same maximum width as the bottom bar, centered. */
   max-width: 40rem;
   margin-inline: auto;
