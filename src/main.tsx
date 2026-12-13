@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
-import { openDatabase } from './lib/db/database'
+import DatabaseGate from './app/DatabaseGate'
 import { requestPersistentStorage } from './lib/pwa/persistentStorage'
 import UpdateNotice from './features/pwa/UpdateNotice'
 
@@ -29,12 +29,6 @@ if (!rootElement) {
   throw new Error('عنصر root در فایل index.html پیدا نشد.')
 }
 
-// Open the local database as the app starts.
-// We do not wait for it: the screen is drawn right away, and the database
-// opens in the background. `void` states that we deliberately ignore the
-// returned promise (openDatabase already catches and logs its own errors).
-void openDatabase()
-
 // Ask the browser not to clear our data automatically when disk space is low
 // (Phase 8.14a). It is only a request: the browser may refuse, and it never
 // replaces backups. The function never throws, so we ignore the promise.
@@ -42,8 +36,15 @@ void requestPersistentStorage()
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
-    {/* Registers the service worker and shows the "new version" notice. */}
+    {/* DatabaseGate opens the local database first (it used to be done
+        here with openDatabase()). If that fails, the user sees an
+        explanation instead of a broken app. */}
+    <DatabaseGate>
+      <App />
+    </DatabaseGate>
+    {/* Registers the service worker and shows the "new version" notice.
+        It stays outside the gate on purpose, so a new version can still be
+        offered even when the database cannot be opened. */}
     <UpdateNotice />
   </StrictMode>,
 )

@@ -1,0 +1,47 @@
+/* Full-page explanation shown when the local database cannot be opened.
+   It uses only the approved design tokens from global.css. */
+.database-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 36rem;
+  min-height: 100dvh;
+  margin-inline: auto;
+  /* Safe-area insets keep the text away from notches on phones. */
+  padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+}
+
+.database-error__title {
+  margin: 0;
+  color: var(--color-danger-text);
+  font-size: 1.375rem;
+  line-height: 1.5;
+}
+
+.database-error__text {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.database-error__hints {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  color: var(--color-text);
+}
+
+.database-error__hints li + li {
+  margin-top: 0.5rem;
+}
+
+/* The data-loss warning is the most important sentence, so it gets a box. */
+.database-error__warning {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  color: var(--color-danger-text);
+  background: var(--color-danger-soft);
+  border-radius: var(--radius);
+}
