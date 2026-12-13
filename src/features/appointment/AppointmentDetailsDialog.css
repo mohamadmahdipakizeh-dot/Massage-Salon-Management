@@ -1,4 +1,5 @@
-/* Appointment details dialog (Phase 8.9b). The dialog frame comes from
+/* Appointment details dialog (Phase 8.9b): the details view, and the edit
+   form (the form fields come from AppointmentFields.css). The dialog frame comes from
    components/Dialog; the status colors (--status-*) come from
    .appointments-page, which contains the dialog. */
 .appointment-details {
@@ -212,5 +213,38 @@
 
 .appointment-details__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* ===== Edit form ===== */
+.appointment-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.appointment-edit__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+/* On a phone the two buttons share the width. */
+.appointment-edit__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.appointment-edit__actions .button {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 30rem) {
+  .appointment-edit__actions .button {
+    flex: 0 0 auto;
+  }
 }
