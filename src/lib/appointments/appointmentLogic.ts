@@ -8,8 +8,10 @@ import { occupiesTime } from './rules'
 
 // ===== Constants =====
 
-// Reminder used when the caller does not choose one (approved default).
-export const DEFAULT_REMINDER_MINUTES: ReminderMinutes = 30
+// Reminder used when the caller does not choose one.
+// Changed from 30 to 60 minutes in Phase 8.15 (the user dropped the 30-minute
+// option from the screens; 30 is still accepted as a legacy stored value).
+export const DEFAULT_REMINDER_MINUTES: ReminderMinutes = 60
 
 // Upper limit for the free-text massage type, counted in characters. It only
 // protects the screens and the database from absurdly long text.
@@ -29,7 +31,8 @@ export interface AppointmentDetailsInput {
   notes?: string
   // Price in Toman.
   amountToman: number
-  // undefined = use the default (30); null = reminder off; otherwise 15/30/60.
+  // undefined = use the default (60); null = reminder off; otherwise 15/30/60
+  // (30 is a legacy value that is still accepted so old records can be saved).
   reminderMinutes?: number | null
 }
 
@@ -62,7 +65,9 @@ export type AppointmentDetailsResult =
 // Persian words.
 const INVISIBLE_MARKS = /[‎‏‪-‮⁦-⁩]/g
 
-// Narrows a number to a valid reminder option (15, 30 or 60 minutes).
+// Narrows a number to a valid reminder value (15, 30 or 60 minutes).
+// 30 stays valid on purpose: old appointments and old backup files contain it,
+// and editing such an appointment must not fail. The screens only offer 15 and 60.
 function isReminderMinutes(value: number): value is ReminderMinutes {
   return value === 15 || value === 30 || value === 60
 }

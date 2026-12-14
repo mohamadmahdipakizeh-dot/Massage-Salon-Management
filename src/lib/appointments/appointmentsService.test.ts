@@ -105,7 +105,7 @@ describe('createAppointment', () => {
     expect(appointment.customerId).toBe(customerId)
     expect(appointment.status).toBe('reserved')
     expect(appointment.paymentStatus).toBe('unpaid')
-    expect(appointment.reminderMinutes).toBe(30)
+    expect(appointment.reminderMinutes).toBe(60)
     expect(appointment.amountToman).toBe(450000)
     expect(appointment.massageType).toBeUndefined()
 

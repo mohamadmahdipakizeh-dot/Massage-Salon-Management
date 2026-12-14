@@ -18,6 +18,8 @@ export type PaymentStatus = 'paid' | 'unpaid'
 
 // Allowed reminder times, in minutes before the appointment.
 // "No reminder" is expressed with null in Appointment.reminderMinutes.
+// The screens offer only 15 and 60 (Phase 8.15). 30 is kept in the type as a
+// legacy value because older appointments and backup files contain it.
 export type ReminderMinutes = 15 | 30 | 60
 
 // A customer of the salon.

@@ -30,7 +30,7 @@ describe('cleanAppointmentDetails', () => {
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(result.value.reminderMinutes).toBe(DEFAULT_REMINDER_MINUTES)
-    expect(DEFAULT_REMINDER_MINUTES).toBe(30)
+    expect(DEFAULT_REMINDER_MINUTES).toBe(60)
   })
 
   it('keeps null as "reminder off"', () => {
@@ -40,6 +40,7 @@ describe('cleanAppointmentDetails', () => {
     expect(result.value.reminderMinutes).toBeNull()
   })
 
+  // 30 is a legacy value: it must stay valid so old appointments can be edited.
   it.each([15, 30, 60])('accepts reminder %i', (minutes) => {
     const result = cleanAppointmentDetails({ amountToman: 0, reminderMinutes: minutes })
     expect(result.ok).toBe(true)
