@@ -4,7 +4,10 @@ import {
   CUSTOM_DURATION_CHOICE,
   DURATION_PRESETS,
   getFormDuration,
+  getReminderFromChoice,
+  isLegacyReminderChoice,
   parseStartTime,
+  REMINDER_OFF_CHOICE,
 } from '../../lib/appointments/appointmentForm'
 import type { AppointmentFormValues } from '../../lib/appointments/appointmentForm'
 import {
@@ -12,6 +15,7 @@ import {
   getTimeRangeText,
 } from '../../lib/appointments/appointmentDisplay'
 import { MAX_NOTES_LENGTH } from '../../lib/appointments/appointmentLogic'
+import { SELECTABLE_REMINDER_MINUTES } from '../../lib/appointments/reminderLogic'
 import { toPersianDigits } from '../../lib/time/format'
 import { shiftJalaliMonth } from '../../lib/time/jalali'
 import { getTodayInTehran } from '../../lib/time/today'
@@ -22,6 +26,7 @@ import type {
   FieldMessages,
 } from './appointmentFormMessages'
 import JalaliCalendar from './JalaliCalendar'
+import { getReminderLabel } from './reminderMessages'
 import './AppointmentFields.css'
 
 interface AppointmentFieldsProps {
@@ -46,7 +51,8 @@ const NO_MARKED_DATES: ReadonlySet<string> = new Set()
 
 // The form fields that both the New Appointment dialog and the edit form of
 // the details dialog use: the Jalali date picker, the start time, the
-// duration, the calculated end time, the massage type and the notes.
+// duration, the calculated end time, the reminder, the massage type and the
+// notes.
 //
 // The component only shows the fields and reports changes; the form that uses
 // it owns the values, checks them and saves them.
@@ -221,6 +227,36 @@ function AppointmentFields({
               </span>
             )}
           </p>
+        </div>
+
+        {/* How long before the appointment the reminder is due: 15 minutes,
+            60 minutes or no reminder. The old 30-minute value is listed only
+            while an old appointment that still has it is selected, so saving
+            that appointment does not change its reminder by accident. */}
+        <div className="appt-field">
+          <label className="appt-field__label" htmlFor="appointment-reminder">
+            یادآور
+          </label>
+          <select
+            id="appointment-reminder"
+            className="appt-field__input"
+            value={values.reminderChoice}
+            onChange={(event) =>
+              onChange({ reminderChoice: event.target.value }, null)
+            }
+          >
+            {SELECTABLE_REMINDER_MINUTES.map((minutes) => (
+              <option key={minutes} value={String(minutes)}>
+                {getReminderLabel(minutes)}
+              </option>
+            ))}
+            {isLegacyReminderChoice(values.reminderChoice) && (
+              <option value={values.reminderChoice}>
+                {getReminderLabel(getReminderFromChoice(values.reminderChoice))}
+              </option>
+            )}
+            <option value={REMINDER_OFF_CHOICE}>{getReminderLabel(null)}</option>
+          </select>
         </div>
       </div>
 

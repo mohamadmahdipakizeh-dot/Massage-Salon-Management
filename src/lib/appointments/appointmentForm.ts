@@ -1,5 +1,7 @@
-import type { Appointment } from '../db/types'
+import type { Appointment, ReminderMinutes } from '../db/types'
 import { formatTime } from '../time/format'
+import { DEFAULT_REMINDER_MINUTES } from './appointmentLogic'
+import { SELECTABLE_REMINDER_MINUTES } from './reminderLogic'
 import { MAX_DURATION_MINUTES, MIN_DURATION_MINUTES } from './rules'
 
 // Pure rules for the "New Appointment" form: turning what the user typed
@@ -19,6 +21,13 @@ export const CUSTOM_DURATION_CHOICE = 'custom'
 // Duration selected when the form opens.
 export const DEFAULT_DURATION_CHOICE = '60'
 
+// The value of the reminder select box that means "no reminder".
+export const REMINDER_OFF_CHOICE = 'off'
+
+// Reminder selected when a new appointment form opens. It is the same value
+// the appointment service uses when no reminder is given (60 minutes).
+export const DEFAULT_REMINDER_CHOICE = String(DEFAULT_REMINDER_MINUTES)
+
 // ===== Types =====
 
 // What the form keeps while the user types. Everything is text, because it
@@ -36,6 +45,9 @@ export interface AppointmentFormValues {
   customDuration: string
   massageType: string
   notes: string
+  // One of the reminder choices as text ("15", "60"), REMINDER_OFF_CHOICE, or
+  // the old "30" when the edited appointment still has it.
+  reminderChoice: string
 }
 
 // Why a field of the form is not valid. The screen turns each code into a
@@ -55,6 +67,8 @@ export interface CheckedTimeFields {
   // Texts are passed as typed; the service cleans and measures them.
   massageType: string
   notes: string
+  // Minutes before the appointment, or null when the reminder is off.
+  reminderMinutes: number | null
 }
 
 export type TimeFieldsResult =
@@ -147,6 +161,35 @@ export function getFormDuration(
   return DURATION_PRESETS.some((value) => value === preset) ? preset : null
 }
 
+// ===== Reminder choice =====
+
+// Turns the stored reminder into the value of the select box:
+// 60 -> "60", null (off) -> "off".
+export function getReminderChoiceFromMinutes(
+  minutes: ReminderMinutes | null,
+): string {
+  return minutes === null ? REMINDER_OFF_CHOICE : String(minutes)
+}
+
+// Turns the value of the select box back into the reminder to save:
+// "off" -> null, "15" -> 15. The select box can only hold its own options, so
+// a strange text is not expected; if it ever happens the result is NaN, which
+// the appointment service refuses with a "reminder_invalid" error instead of
+// saving a wrong reminder.
+export function getReminderFromChoice(choice: string): number | null {
+  return choice === REMINDER_OFF_CHOICE ? null : Number(choice)
+}
+
+// True for a choice that the select box does not offer normally: the old
+// 30-minute value of an appointment made before Phase 8.15. The box shows it
+// only while it is selected, so saving the appointment keeps it unchanged.
+export function isLegacyReminderChoice(choice: string): boolean {
+  return (
+    choice !== REMINDER_OFF_CHOICE &&
+    !SELECTABLE_REMINDER_MINUTES.some((minutes) => String(minutes) === choice)
+  )
+}
+
 // ===== Filling the form from a saved appointment =====
 
 // Turns a saved appointment into the values of the form, so the edit form
@@ -162,6 +205,7 @@ export function getFormValuesFromAppointment(
     | 'durationMinutes'
     | 'massageType'
     | 'notes'
+    | 'reminderMinutes'
   >,
 ): AppointmentFormValues {
   const isPreset = DURATION_PRESETS.some(
@@ -179,6 +223,7 @@ export function getFormValuesFromAppointment(
     // Fields that were never filled in are not stored: show them empty.
     massageType: appointment.massageType ?? '',
     notes: appointment.notes ?? '',
+    reminderChoice: getReminderChoiceFromMinutes(appointment.reminderMinutes),
   }
 }
 
@@ -221,6 +266,7 @@ export function checkAppointmentTimeFields(
       durationMinutes,
       massageType: values.massageType,
       notes: values.notes,
+      reminderMinutes: getReminderFromChoice(values.reminderChoice),
     },
   }
 }

@@ -41,13 +41,12 @@ interface AppointmentEditFormProps {
   requireReason?: boolean
 }
 
-// The form that edits a saved appointment: date, start time, duration, massage
-// type, notes and amount. It is shown inside the details dialog.
+// The form that edits a saved appointment: date, start time, duration,
+// reminder, massage type, notes and amount. It is shown inside the details dialog.
 //
 // What is NOT editable here (approved decisions): the customer (to move an
 // appointment to another customer, cancel it and book a new one), and the
-// status and payment status, which have their own buttons in the dialog. The
-// reminder is kept as it is.
+// status and payment status, which have their own buttons in the dialog.
 //
 // The form only collects and checks the typed values. If the date, start time
 // or duration changed, updateAppointmentDetails checks the daily limit and
@@ -167,9 +166,9 @@ function AppointmentEditForm({
         massageType: timeCheck.value.massageType,
         notes: timeCheck.value.notes,
         amountToman: amountCheck.value,
-        // This form does not edit the reminder. It is sent as it is, because
-        // leaving it out would reset it to the default (30 minutes).
-        reminderMinutes: appointment.reminderMinutes,
+        // The reminder chosen in the form. An old appointment that still has
+        // 30 minutes keeps it unless the user picks another option.
+        reminderMinutes: timeCheck.value.reminderMinutes,
       }
       // From History the change is saved together with its reason and the
       // date of the edit; elsewhere it is saved as before.

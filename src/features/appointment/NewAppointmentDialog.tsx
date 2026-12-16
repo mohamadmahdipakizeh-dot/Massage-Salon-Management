@@ -7,6 +7,7 @@ import {
   checkAppointmentForm,
   checkAppointmentTimeFields,
   DEFAULT_DURATION_CHOICE,
+  DEFAULT_REMINDER_CHOICE,
 } from '../../lib/appointments/appointmentForm'
 import type { AppointmentFormValues } from '../../lib/appointments/appointmentForm'
 import {
@@ -66,7 +67,8 @@ type CustomerMode = 'existing' | 'new'
 // refused, no customer is created. Before saving, the dialog warns when a
 // customer with the same phone or name already exists (the user decides; the
 // same rule as the Customers screen). A new appointment is saved as reserved,
-// unpaid, with amount 0 and the default reminder (approved decision).
+// unpaid, with amount 0 and the reminder chosen in the form (default: 60
+// minutes).
 function NewAppointmentDialog({
   initialDate,
   onClose,
@@ -80,6 +82,7 @@ function NewAppointmentDialog({
     customDuration: '',
     massageType: '',
     notes: '',
+    reminderChoice: DEFAULT_REMINDER_CHOICE,
   })
   const [customerMode, setCustomerMode] = useState<CustomerMode>('existing')
   // Name and phone typed in the "new customer" tab.
@@ -192,8 +195,8 @@ function NewAppointmentDialog({
     }
     setFieldMessages({})
 
-    // amountToman is 0 and the reminder is the default (30 minutes): the
-    // amount and payment are set later, in the appointment details.
+    // amountToman is 0: the amount and payment are set later, in the
+    // appointment details. The reminder is the one chosen in the form.
     const result = await createAppointment({
       customerId: checked.value.customerId,
       date: checked.value.date,
@@ -202,6 +205,7 @@ function NewAppointmentDialog({
       massageType: checked.value.massageType,
       notes: checked.value.notes,
       amountToman: 0,
+      reminderMinutes: checked.value.reminderMinutes,
     })
 
     if (result.ok) {
@@ -256,6 +260,7 @@ function NewAppointmentDialog({
       massageType: timeCheck.value.massageType,
       notes: timeCheck.value.notes,
       amountToman: 0,
+      reminderMinutes: timeCheck.value.reminderMinutes,
     })
 
     if (result.ok) {

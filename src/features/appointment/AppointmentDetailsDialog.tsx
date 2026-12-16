@@ -28,6 +28,7 @@ import type {
 } from '../../lib/db/types'
 import { toPersianDigits } from '../../lib/time/format'
 import { formatJalaliLongDate } from '../../lib/time/jalali'
+import { getReminderLabel } from './reminderMessages'
 import AppointmentEditForm from './AppointmentEditForm'
 import EditReasonPanel from './EditReasonPanel'
 import { CheckCircleIcon } from './appointmentIcons'
@@ -79,7 +80,7 @@ interface AppointmentDetailsDialogProps {
 
 // The dialog that shows ONE appointment in full, lets the user change its
 // status and payment status, and opens an edit form for its other details
-// (date, time, duration, massage type, notes and amount).
+// (date, time, duration, reminder, massage type, notes and amount).
 //
 // Status and payment are changed with one tap and saved at once. Only
 // "cancel" asks for a confirmation first. A change can be refused by the
@@ -309,6 +310,12 @@ function AppointmentDetailsDialog({
             <dt className="appointment-details__label">مدت</dt>
             <dd className="appointment-details__value">
               {formatDuration(appointment.durationMinutes)}
+            </dd>
+          </div>
+          <div className="appointment-details__row">
+            <dt className="appointment-details__label">یادآور</dt>
+            <dd className="appointment-details__value">
+              {getReminderLabel(appointment.reminderMinutes)}
             </dd>
           </div>
           {/* Only shown when the user filled them in. */}
