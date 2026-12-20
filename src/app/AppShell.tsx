@@ -1,5 +1,7 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import BottomNav from './BottomNav'
+import ReminderBanner from '../features/reminders/ReminderBanner'
+import { useReminderWatcher } from '../features/reminders/useReminderWatcher'
 import { getSectionTitle, settingsNavItem } from './navItems'
 import '../styles/AppShell.css'
 
@@ -10,6 +12,11 @@ function AppShell() {
   // useLocation gives the current URL; the component re-renders when it changes.
   const { pathname } = useLocation()
   const title = getSectionTitle(pathname)
+
+  // Checks for due appointment reminders while the app is open (Phase 8.15).
+  // It lives here, in the frame of every page, so it keeps running when the
+  // user moves between screens.
+  const { items: reminderItems, dismiss: dismissReminder } = useReminderWatcher()
 
   // Capitalized variable so it can be used as a JSX tag.
   const SettingsIcon = settingsNavItem.icon
@@ -38,6 +45,8 @@ function AppShell() {
 
       {/* The current page is rendered here by the router. */}
       <main className="app-shell__content">
+        {/* Due reminders, at the top of every page. */}
+        <ReminderBanner items={reminderItems} onDismiss={dismissReminder} />
         <Outlet />
       </main>
 
