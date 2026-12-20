@@ -3,9 +3,6 @@ import { formatTime } from '../../lib/time/format'
 // Persian texts of the in-app reminder (Phase 8.15).
 // Times and minutes use English digits, like the other times of the app.
 
-// The title of the system notification.
-export const REMINDER_NOTIFICATION_TITLE = 'یادآور نوبت'
-
 // Names the banner area for screen readers.
 export const REMINDER_BANNER_LABEL = 'یادآورهای نوبت'
 
@@ -25,7 +22,7 @@ interface ReminderTextInput {
   startsTomorrow: boolean
 }
 
-// The one-line text of a reminder, used by the notification and the banner:
+// The one-line text of a reminder shown in the banner:
 //   "سارا: نوبت ساعت 18:00 (45 دقیقه دیگر)"
 //   "نوبت ساعت 00:30 فردا (50 دقیقه دیگر)"      (no name, tomorrow)
 export function getReminderText(input: ReminderTextInput): string {

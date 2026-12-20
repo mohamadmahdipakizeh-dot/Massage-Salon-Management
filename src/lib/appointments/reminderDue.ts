@@ -7,9 +7,9 @@ import { MINUTES_PER_DAY, dayNumberFromDate, getAbsoluteRange } from './time'
 // (Phase 8.15, part 3: the in-app reminder). Nothing here reads the database,
 // the browser or the screen, so it is easy to test.
 //
-// The in-app reminder works only while the app is open (also in the
-// background); with the app fully closed nothing can be shown. That limit is
-// stated to the user on the Settings screen.
+// The in-app reminder works only while the app is on the screen: the phone
+// stops the page in the background, so nothing can be shown then. That limit
+// is stated to the user on the Settings screen.
 
 // An appointment together with the name of its customer, which the reminder
 // text needs. An empty name means the customer record was not found; the
@@ -32,10 +32,9 @@ export function getNowAbsoluteMinute(now: Date): number {
 // ===== Identity of a reminder =====
 
 // A text that identifies ONE reminder: "date|id|start|reminder".
-// It is remembered after the reminder was shown, so the same reminder is not
-// shown again. When the user changes the time or the reminder of the
-// appointment, the key changes too, so the new reminder is shown once more.
-// The date comes first so old keys can be cleaned by date (reminderMemory.ts).
+// The banner remembers the keys of the reminders the user closed, so a closed
+// reminder does not come back. When the user changes the time or the reminder
+// of the appointment, the key changes too, so the new reminder is shown again.
 export function getReminderKey(
   appointment: Pick<
     Appointment,
@@ -67,18 +66,19 @@ export function isReminderDue(
   return reminderAt <= nowAbsolute && nowAbsolute < start
 }
 
-// The due reminders among `candidates`, skipping those whose key is already in
-// `notifiedKeys`. The earliest appointment comes first.
+// The due reminders among `candidates`, skipping those whose key is in
+// `skippedKeys` (the ones the user closed). The earliest appointment comes
+// first.
 export function findDueReminders(
   candidates: readonly ReminderCandidate[],
   nowAbsolute: number,
-  notifiedKeys: ReadonlySet<string>,
+  skippedKeys: ReadonlySet<string>,
 ): ReminderCandidate[] {
   return candidates
     .filter(
       ({ appointment }) =>
         isReminderDue(appointment, nowAbsolute) &&
-        !notifiedKeys.has(getReminderKey(appointment)),
+        !skippedKeys.has(getReminderKey(appointment)),
     )
     .sort(
       (a, b) =>

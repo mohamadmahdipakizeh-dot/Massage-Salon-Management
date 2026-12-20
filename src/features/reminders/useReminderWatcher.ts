@@ -6,19 +6,10 @@ import {
   getNowAbsoluteMinute,
   getReminderKey,
 } from '../../lib/appointments/reminderDue'
-import {
-  pruneNotifiedKeys,
-  readNotifiedKeys,
-  saveNotifiedKeys,
-} from '../../lib/appointments/reminderMemory'
 import { loadReminderCandidates } from '../../lib/appointments/reminderQueries'
-import {
-  getNotificationPermission,
-  showSystemNotification,
-} from '../../lib/pwa/notificationService'
-import { REMINDER_NOTIFICATION_TITLE, getReminderText } from './reminderTexts'
+import { getReminderText } from './reminderTexts'
 
-// How often the app checks for due reminders while it is open.
+// How often the app checks for due reminders while it is on the screen.
 const CHECK_INTERVAL_MS = 30_000
 
 // One reminder shown in the banner at the top of the screen.
@@ -28,21 +19,21 @@ export interface ReminderBannerItem {
   text: string
 }
 
-// Watches the appointments while the app is open (Phase 8.15, part 4).
+// Watches the appointments while the app is on the screen (Phase 8.15).
 //
 // Every 30 seconds, and whenever the app becomes visible again, it asks the
 // database for reserved appointments with a reminder and finds those that are
-// due. Two things happen:
-//   1. The banner lists EVERY due reminder that the user has not closed. It
-//      is rebuilt on each check, so it also shows after the app is reopened
-//      (a closed banner stays closed until the app is reloaded).
-//   2. When notifications are allowed, each due reminder is also sent as a
-//      system notification, ONCE. The keys of sent reminders are remembered
-//      (reminderMemory.ts), so reopening the app does not repeat them.
+// due: the reminder moment has come and the appointment has not started yet.
+// The banner lists EVERY such reminder that the user has not closed. The list
+// is rebuilt on each check, so it also shows after the app is reopened. A
+// closed banner stays closed until the app is loaded again.
 //
-// Limit: this works only while the page is alive. With the app fully closed,
-// or when the phone has frozen the page in the background, no check runs and
-// nothing is shown. The Settings screen says so.
+// Limit: this works only while the page is alive. Tested on Android: as soon
+// as the app goes to the background, or the app is closed, no check runs and
+// nothing is shown (a desktop browser keeps running in the background). When
+// the user comes back, the visibility check runs at once and shows the
+// reminders of appointments that have not started yet. The Settings screen
+// says so. There are no system notifications (decided by the user).
 export function useReminderWatcher() {
   const [items, setItems] = useState<ReminderBannerItem[]>([])
   // Keys of banners the user closed since the app was loaded. A ref (not
@@ -67,13 +58,9 @@ export function useReminderWatcher() {
         const candidates = await loadReminderCandidates(now)
         if (isCancelled) return
 
-        // --- 1. The banner: every due reminder that is not closed. ---
-        const forBanner = findDueReminders(
-          candidates,
-          nowAbsolute,
-          dismissedRef.current,
-        )
-        const nextItems = forBanner.map(({ appointment, customerName }) => ({
+        // Every due reminder that the user has not closed.
+        const due = findDueReminders(candidates, nowAbsolute, dismissedRef.current)
+        const nextItems = due.map(({ appointment, customerName }) => ({
           key: getReminderKey(appointment),
           text: getReminderText({
             customerName,
@@ -82,6 +69,7 @@ export function useReminderWatcher() {
             startsTomorrow: appointment.date !== today,
           }),
         }))
+
         // Replace the list only when it really changed (the text changes
         // once a minute because of the "X minutes left" part).
         setItems((previous) =>
@@ -89,41 +77,6 @@ export function useReminderWatcher() {
             ? previous
             : nextItems,
         )
-
-        // --- 2. System notifications: each due reminder once. ---
-        // Without permission nothing is marked as sent, so a reminder that is
-        // still due is sent as soon as the user allows notifications.
-        if (getNotificationPermission() === 'granted') {
-          const stored = readNotifiedKeys()
-          const notified = pruneNotifiedKeys(stored, today)
-          const forNotification = findDueReminders(
-            candidates,
-            nowAbsolute,
-            notified,
-          )
-
-          // Remember first, send second: if something fails in between, the
-          // worst case is a missing notification, never a repeated one.
-          forNotification.forEach(({ appointment }) =>
-            notified.add(getReminderKey(appointment)),
-          )
-          if (notified.size !== stored.size) {
-            saveNotifiedKeys(notified)
-          }
-
-          for (const { appointment, customerName } of forNotification) {
-            void showSystemNotification({
-              title: REMINDER_NOTIFICATION_TITLE,
-              body: getReminderText({
-                customerName,
-                startMinute: appointment.startMinute,
-                minutesUntil: getMinutesUntilStart(appointment, nowAbsolute),
-                startsTomorrow: appointment.date !== today,
-              }),
-              tag: getReminderKey(appointment),
-            })
-          }
-        }
       } catch (error) {
         // A failed check must never break the app; the next check tries again.
         console.error('Reminder check failed:', error)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Appointment } from '../db/types'
+import type { Appointment } from '../../lib/db/types'
 import {
   findDueReminders,
   getMinutesUntilStart,
@@ -61,7 +61,7 @@ describe('getReminderKey', () => {
     expect(getReminderKey(makeAppointment({ date: '2026-12-10' }))).not.toBe(base)
   })
 
-  it('starts with the date, so old keys can be cleaned by date', () => {
+  it('starts with the date', () => {
     expect(getReminderKey(makeAppointment()).startsWith('2026-12-09|')).toBe(true)
   })
 })
@@ -122,7 +122,7 @@ describe('findDueReminders', () => {
     expect(result.map((item) => item.appointment.id)).toEqual(['due'])
   })
 
-  it('skips a reminder that was already shown', () => {
+  it('skips a reminder that the user closed', () => {
     const candidate = makeCandidate()
     const notified = new Set([getReminderKey(candidate.appointment)])
     expect(findDueReminders([candidate], DAY + 1050, notified)).toEqual([])
