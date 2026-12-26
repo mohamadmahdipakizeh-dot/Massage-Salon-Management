@@ -1,4 +1,5 @@
 import BackupSection from './BackupSection'
+import FolderProbeSection from './FolderProbeSection'
 import ReminderSection from './ReminderSection'
 import RestoreSection from './RestoreSection'
 import StorageSection from './StorageSection'
@@ -12,6 +13,8 @@ import './SettingsPage.css'
 // current data with a backup file), "Persistent storage" (Phase 8.14a:
 // whether the browser may clear the data automatically) and "Appointment
 // reminder" (Phase 8.15: an explanation of how the reminder works).
+// A fifth, TEMPORARY card tests writing backup files into a folder (Phase 8.16);
+// it is removed when the real automatic backup is built.
 function SettingsPage() {
   return (
     <div className="settings-page">
@@ -20,6 +23,7 @@ function SettingsPage() {
       <RestoreSection />
       <StorageSection />
       <ReminderSection />
+      <FolderProbeSection />
     </div>
   )
 }

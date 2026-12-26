@@ -1,0 +1,31 @@
+/* The temporary backup-folder test card (Phase 8.16). */
+.folder-probe__facts,
+.folder-probe__steps {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.folder-probe__steps {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+/* The browser's long identification text must wrap instead of overflowing. */
+.folder-probe__agent,
+.folder-probe__detail {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.folder-probe__step--ok {
+  color: var(--color-primary);
+}
+
+.folder-probe__step--fail {
+  color: var(--color-danger-text);
+}
